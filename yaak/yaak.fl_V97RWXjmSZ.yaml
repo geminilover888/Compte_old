@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_V97RWXjmSZ
+createdAt: 2025-12-10T10:37:28.953829600
+updatedAt: 2025-12-10T10:39:05.360878900
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_BXyeBruZUS
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: sessions
+sortPriority: 333.33334

@@ -8,6 +8,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -25,6 +26,7 @@ export const sessions = pgTable("sessions", {
   ownerId: integer("owner_id").references(() => users.id),
 
   isActive: boolean("is_active").default(true),
+  isConnected: boolean("is_connected").default(false),
   isOwned: boolean("is_owned").default(true),
   fingerprint: text("fingerprint").notNull(),
   phoneNumber: text("phone_number").unique(),
@@ -67,7 +69,8 @@ export const sessionsRelations = relations(sessions, ({ one, many }) => ({
     fields: [sessions.ownerId],
     references: [users.id],
   }),
-  links: many(links),
+  outgoingLinks: many(links, { relationName: "sourceLink" }),
+  incomingLinks: many(links, { relationName: "targetLink" }),
 }));
 
 export const groupChats = pgTable("group_chats", {
@@ -83,7 +86,7 @@ export const groupChatsRelations = relations(groupChats, ({ many }) => ({
 
 export const links = pgTable("links", {
   id: serial("id").primaryKey(),
-  sourceSessionId: integer("source_session_id")s
+  sourceSessionId: integer("source_session_id")
     .references(() => sessions.id)
     .notNull(),
   linkType: text("link_type").notNull(), // 'dm' | 'group'
@@ -95,6 +98,8 @@ export const links = pgTable("links", {
     interactionStrength: number;
     lastInteractionTime?: string;
     nextInteractionScheduled: string;
+    nextMessageIndex?: number;
+    messagesRemainingInTurn?: number;
   }>(),
 });
 
@@ -125,3 +130,21 @@ export const globalConfig = pgTable("global_config", {
   scalingFactor: doublePrecision("scaling_factor").default(1.0),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+export const authentications = pgTable("authentications", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id")
+    .references(() => sessions.id)
+    .notNull(),
+  key: text("key").notNull(),
+  value: jsonb("value").notNull(),
+}, (t) => ({
+  uniqueKey: uniqueIndex("authentications_session_id_key_unique").on(t.sessionId, t.key)
+}));
+
+export const authenticationsRelations = relations(authentications, ({ one }) => ({
+  session: one(sessions, {
+    fields: [authentications.sessionId],
+    references: [sessions.id],
+  }),
+}));

@@ -1,0 +1,17 @@
+type: folder
+model: folder
+id: fl_BXyeBruZUS
+createdAt: 2025-12-10T07:53:41.758593600
+updatedAt: 2025-12-10T10:39:36.328405300
+workspaceId: wk_dvoGG6uKG4
+folderId: null
+authentication:
+  key: x-api-key
+  location: header
+  prefix: ''
+  value: supersecret123
+authenticationType: apikey
+description: ''
+headers: []
+name: admin
+sortPriority: 1000.0

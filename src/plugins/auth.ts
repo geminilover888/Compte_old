@@ -13,9 +13,20 @@ export default fp(async (fastify) => {
     "authenticate",
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
+        if (request.method === 'OPTIONS') return;
         const apiKey = request.headers["x-api-key"];
 
         if (typeof apiKey === "string") {
+          // Master API Key for development/admin access
+          if (process.env.API_SECRET && apiKey === process.env.API_SECRET) {
+            request.user = {
+              id: 0,
+              username: "admin",
+              role: "admin",
+            };
+            return;
+          }
+
           const user = await fastify.db.query.users.findFirst({
             where: eq(users.apiKey, apiKey),
           });
@@ -40,12 +51,26 @@ export default fp(async (fastify) => {
           message: "Missing or invalid token/key",
         });
       }
-    },
+    }
+  );
+
+  fastify.decorate(
+    "authenticateAdmin",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      await fastify.authenticate(request, reply);
+      if (reply.sent) return;
+
+      const user = request.user as { role: string } | undefined;
+      if (user?.role !== "admin") {
+        return reply.code(403).send({ error: "Forbidden: Admin access required" });
+      }
+    }
   );
 });
 
 declare module "fastify" {
   interface FastifyInstance {
     authenticate: any;
+    authenticateAdmin: any;
   }
 }

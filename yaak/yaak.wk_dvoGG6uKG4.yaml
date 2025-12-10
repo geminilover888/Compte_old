@@ -1,0 +1,14 @@
+type: workspace
+model: workspace
+id: wk_dvoGG6uKG4
+createdAt: 2025-12-10T07:53:33.259979200
+updatedAt: 2025-12-10T07:53:33.259979800
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: compte
+encryptionKeyChallenge: null
+settingValidateCertificates: true
+settingFollowRedirects: true
+settingRequestTimeout: 0

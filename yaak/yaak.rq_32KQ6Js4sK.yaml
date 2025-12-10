@@ -1,0 +1,20 @@
+type: http_request
+model: http_request
+id: rq_32KQ6Js4sK
+createdAt: 2025-12-10T08:09:07.540068200
+updatedAt: 2025-12-10T08:29:51.827988600
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_N99bTqz4CW
+authentication:
+  key: x-api-key
+  value: supersecret123
+authenticationType: apikey
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: backend/admin/config
+sortPriority: 0.0
+url: ${[ backend ]}/admin/config
+urlParameters: []

@@ -17,6 +17,9 @@ export default fp(async (fastify) => {
         fastify.log.info(
           `[Worker] Simulating typing for Session ${sessionId}...`,
         );
+      } else if (job.name === "warmingMessage") {
+        const { linkId } = job.data;
+        await fastify.baileys.warmingService.processWarmingMessage(linkId);
       }
     },
     { connection },

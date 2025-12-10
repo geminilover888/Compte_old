@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_HWuWNDCDH8
+createdAt: 2025-12-10T10:37:40.048773700
+updatedAt: 2025-12-10T12:47:24.767765200
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_V97RWXjmSZ
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: ''
+sortPriority: 2000.0
+url: ${[ backend ]}/admin/sessions
+urlParameters: []

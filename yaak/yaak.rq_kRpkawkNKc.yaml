@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_kRpkawkNKc
+createdAt: 2025-12-10T10:53:15.851973200
+updatedAt: 2025-12-10T12:49:20.075081
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_AvBWfxfrdd
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: ''
+sortPriority: -0.0001
+url: ${[ backend ]}/whatsapp/sessions/status
+urlParameters: []
