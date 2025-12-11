@@ -36,6 +36,20 @@
       "when": 1765441925684,
       "tag": "0004_cute_pyro",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1765472349080,
+      "tag": "0005_thick_frank_castle",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1765474542537,
+      "tag": "0006_sleepy_gravity",
+      "breakpoints": true
     }
   ]
 }

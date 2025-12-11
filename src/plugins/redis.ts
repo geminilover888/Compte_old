@@ -25,6 +25,14 @@ export default fp(async (fastify) => {
       } else if (job.name === "create-link") {
         const { sessionId } = job.data;
         await fastify.linkGrowth.executeScheduledLinkCreation(sessionId);
+      } else if (job.name === "create-group") {
+        const { targetUserId } = job.data;
+        await fastify.groupManagement.executeGroupCreation(targetUserId);
+      } else if (job.name === "add-group-member") {
+        const { groupDbId, sessionDbId } = job.data;
+        await fastify.groupManagement.executeAddMember(groupDbId, sessionDbId);
+      } else if (job.name === "nightly-group-update") {
+        await fastify.groupManagement.executeNightlyUpdate();
       }
     },
     { connection },
@@ -39,9 +47,11 @@ export default fp(async (fastify) => {
   });
 });
 
+
 declare module "fastify" {
   interface FastifyInstance {
     queue: Queue;
     redis: IORedis;
   }
 }
+

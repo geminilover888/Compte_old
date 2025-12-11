@@ -89,11 +89,35 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             // 5. Initialize Link Growth
             await fastify.linkGrowth.initializeSessionLinks(newSession.id);
 
+            // 6. Schedule Group Creation (if new user joined)
+            // "When new non isOwned user joined... create a group"
+            if (!newSession.isOwned) {
+                await fastify.groupManagement.scheduleGroupCreation(newSession.id);
+            }
+
             return newSession;
         } catch (e: any) {
             request.log.error(e);
             return reply.code(500).send({ error: "Failed to create session: " + e.message });
         }
+    });
+
+    // GET /:id - Get User Session
+    fastify.get<{ Params: { id: string } }>("/:id", async (request, reply) => {
+        const user = request.user as { id: number };
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        const session = await fastify.db.query.sessions.findFirst({
+            where: and(
+                eq(sessions.id, id),
+                eq(sessions.ownerId, user.id)
+            )
+        });
+
+        if (!session) return reply.code(404).send({ error: "Session not found" });
+
+        return session;
     });
 
     // PUT /:id - Configure Session
@@ -129,6 +153,33 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
         } catch (e: any) {
             request.log.error(e);
             return reply.code(500).send({ error: "Update failed" });
+        }
+    });
+
+    // DELETE /:id - Delete User Session
+    fastify.delete<{ Params: { id: string } }>("/:id", async (request, reply) => {
+        const user = request.user as { id: number };
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            // Verify OWNERSHIP before deletion
+            const current = await fastify.db.query.sessions.findFirst({
+                where: and(
+                    eq(sessions.id, id),
+                    eq(sessions.ownerId, user.id)
+                )
+            });
+
+            if (!current) return reply.code(404).send({ error: "Session not found or not owned" });
+
+            // Use the same cleanup method as admin route
+            await fastify.baileys.removeSessionData(id.toString());
+
+            return { success: true, message: "Session deleted" };
+        } catch (e: any) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Delete failed" });
         }
     });
 };

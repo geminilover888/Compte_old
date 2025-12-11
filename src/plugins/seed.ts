@@ -28,7 +28,7 @@ export default fp(async (fastify) => {
             await fastify.db.insert(users).values({
                 username: "admin",
                 passwordHash,
-                apiKey: process.env.API_SECRET || "default_dev_secret",
+
                 role: "admin",
             });
             fastify.log.info("Seeded admin user");

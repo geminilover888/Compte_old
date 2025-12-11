@@ -1,0 +1,14 @@
+type: folder
+model: folder
+id: fl_hkpvwRnY3c
+createdAt: 2025-12-11T14:42:48.913010800
+updatedAt: 2025-12-11T14:44:01.370356700
+workspaceId: wk_dvoGG6uKG4
+folderId: null
+authentication:
+  token: ${[ response.body.path(request='rq_TdZobgDbg3', path=b64'JC50b2tlbg', behavior='smart') ]}
+authenticationType: bearer
+description: ''
+headers: []
+name: user
+sortPriority: -1765464200000.0

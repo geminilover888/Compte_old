@@ -1,14 +1,72 @@
 import { FastifyPluginAsync } from "fastify";
-import { groupChats } from "../../../db/schema";
-import { eq } from "drizzle-orm";
+import { groupChats, sessions } from "../../../db/schema";
+import { eq, and, inArray } from "drizzle-orm"; // Added inArray
 
 const groupChatsRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.addHook("onRequest", fastify.authenticateAdmin);
 
-    // GET / - List group chats
     fastify.get("/", async (request, reply) => {
         return await fastify.db.query.groupChats.findMany();
     });
+
+    // POST / - Create group chat
+    fastify.post<{ Body: { subject: string; participants?: number[]; targetNumberOfUser: number } }>(
+        "/",
+        async (request, reply) => {
+            const { subject, participants = [], targetNumberOfUser } = request.body;
+
+            // 1. Find an active admin session (isOwned=true, isConnected=true)
+            const adminSession = await fastify.db.query.sessions.findFirst({
+                where: and(
+                    eq(sessions.isActive, true),
+                    eq(sessions.isConnected, true),
+                    eq(sessions.isOwned, true)
+                )
+            });
+
+            if (!adminSession) {
+                return reply.code(503).send({ error: "No active admin session available to create group" });
+            }
+
+            try {
+                // 1.5 Resolve participant Session IDs to Phone Numbers (JIDs)
+                let participantPhoneNumbers: string[] = [];
+                if (participants.length > 0) {
+                    const participantSessions = await fastify.db.query.sessions.findMany({
+                        where: inArray(sessions.id, participants),
+                        columns: {
+                            phoneNumber: true,
+                        }
+                    });
+
+                    // Filter out sessions without phone numbers
+                    participantPhoneNumbers = participantSessions
+                        .map(s => s.phoneNumber)
+                        .filter((p): p is string => !!p);
+                }
+
+                // 2. Create group on WhatsApp
+                const groupData = await fastify.baileys.createGroup(
+                    adminSession.id.toString(),
+                    subject,
+                    participantPhoneNumbers
+                );
+
+                // 3. Store in DB
+                const [newGroup] = await fastify.db.insert(groupChats).values({
+                    groupChatId: groupData.id,
+                    subject,
+                    ownerId: adminSession.ownerId,
+                    metadata: { targetNumberOfUser }
+                }).returning();
+
+                return newGroup;
+            } catch (err: any) {
+                request.log.error(err);
+                return reply.code(500).send({ error: "Failed to create group on WhatsApp", details: err.message });
+            }
+        }
+    );
 
     // GET /:id - Get group chat by ID
     fastify.get<{ Params: { id: string } }>("/:id", async (request, reply) => {

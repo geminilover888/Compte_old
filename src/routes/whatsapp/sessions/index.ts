@@ -41,6 +41,8 @@ const UpdateSessionSchema = z.object({
 });
 
 const whatsappSessionsRoutes: FastifyPluginAsync = async (fastify) => {
+    // Admin authentication hook - only admins or API key users can access
+    fastify.addHook("onRequest", fastify.authenticateAdmin);
 
     // GET / - List sessions
     fastify.get("/", async (request, reply) => {

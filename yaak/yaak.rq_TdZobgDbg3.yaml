@@ -1,0 +1,27 @@
+type: http_request
+model: http_request
+id: rq_TdZobgDbg3
+createdAt: 2025-12-11T14:43:10.324203400
+updatedAt: 2025-12-11T14:43:28.121267900
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_fNBsHk8z4W
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "username": "john",
+      "password": "9801(*)!"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: 8SBmVG3qVx
+method: POST
+name: ''
+sortPriority: 2000.0006
+url: ${[ backend ]}/auth/login
+urlParameters: []

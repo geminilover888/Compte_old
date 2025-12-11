@@ -15,9 +15,12 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").unique().notNull(),
   passwordHash: text("password_hash").notNull(),
-  apiKey: text("api_key").unique(),
+
 
   role: text("role").default("admin"), // admin | user
+  metadata: jsonb("metadata").$type<{
+    maxGroupJoin?: number;
+  }>(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -82,6 +85,7 @@ export interface GroupChatMetadata {
 export const groupChats = pgTable("group_chats", {
   id: serial("id").primaryKey(),
   groupChatId: text("group_chat_id"),
+  subject: text("subject"),
   ownerId: integer("owner_id").references(() => users.id),
   metadata: jsonb("metadata").$type<GroupChatMetadata>(),
   createdAt: timestamp("created_at").defaultNow(),

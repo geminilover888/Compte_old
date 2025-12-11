@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_fh8Ba3P6fV
+createdAt: 2025-12-11T14:47:05.389644
+updatedAt: 2025-12-11T14:47:08.390468600
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_hkpvwRnY3c
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: ''
+sortPriority: 2000.0006
+url: ${[ backend ]}/user/links
+urlParameters: []

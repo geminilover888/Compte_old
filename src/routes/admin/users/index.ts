@@ -35,6 +35,13 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
             return reply.code(400).send({ error: "Password is required" });
         }
 
+        // Default metadata
+        if (!userData.metadata) {
+            userData.metadata = { maxGroupJoin: 3 };
+        } else if (typeof userData.metadata.maxGroupJoin === 'undefined') {
+            userData.metadata.maxGroupJoin = 3;
+        }
+
         try {
             const newUser = await fastify.db.insert(users).values(userData).returning();
             return newUser[0];

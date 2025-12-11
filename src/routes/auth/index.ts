@@ -16,6 +16,10 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.code(401).send({ error: "Invalid credentials" });
     }
 
+    if (user.role === 'admin') {
+      return reply.code(403).send({ error: "Admins must use API Key" });
+    }
+
     const token = fastify.jwt.sign({
       id: user.id,
       username: user.username,

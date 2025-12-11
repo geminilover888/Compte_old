@@ -1,8 +1,6 @@
 import fp from "fastify-plugin";
 import fastifyJwt from "@fastify/jwt";
 import { FastifyReply, FastifyRequest } from "fastify";
-import { users } from "../db/schema"; // Adjust path to your schema
-import { eq } from "drizzle-orm";
 
 export default fp(async (fastify) => {
   fastify.register(fastifyJwt, {
@@ -18,7 +16,10 @@ export default fp(async (fastify) => {
 
         if (typeof apiKey === "string") {
           // Master API Key for development/admin access
-          if (process.env.API_SECRET && apiKey === process.env.API_SECRET) {
+          // We use the same default as previously used in seed to ensure dev environment works
+          const VALID_SECRET = process.env.API_SECRET || "default_dev_secret";
+
+          if (apiKey === VALID_SECRET) {
             request.user = {
               id: 0,
               username: "admin",
@@ -27,20 +28,9 @@ export default fp(async (fastify) => {
             return;
           }
 
-          const user = await fastify.db.query.users.findFirst({
-            where: eq(users.apiKey, apiKey),
-          });
-
-          if (!user) {
-            return reply.code(401).send({ error: "Invalid API Key" });
-          }
-
-          request.user = {
-            id: user.id,
-            username: user.username,
-            role: user.role,
-          };
-          return;
+          // If an API key is provided but valid secret didn't match, fail immediately
+          // We no longer support per-user API keys
+          return reply.code(401).send({ error: "Invalid API Key" });
         }
 
         await request.jwtVerify();

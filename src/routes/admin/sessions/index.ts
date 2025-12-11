@@ -1,0 +1,254 @@
+import { FastifyPluginAsync } from "fastify";
+import { sessions, authentications } from "../../../db/schema";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { generateSessionConfig } from "../../../utils/session-generator";
+
+// Validation Schemas
+const CreateSessionSchema = z.object({
+    phoneNumber: z.string().min(10),
+    useProxy: z.boolean().default(true),
+    proxy: z.object({
+        host: z.string(),
+        port: z.number(),
+        username: z.string().optional(),
+        password: z.string().optional(),
+    }).optional(),
+});
+
+const UpdateProxySchema = z.object({
+    enable: z.boolean(),
+    proxy: z.object({
+        host: z.string(),
+        port: z.number(),
+        username: z.string().optional(),
+        password: z.string().optional(),
+    }).optional(),
+});
+
+const UpdateSessionSchema = z.object({
+    // Allow updating specific metadata fields manually
+    metadata: z.object({
+        readReceiptProbability: z.number().min(0).max(1).optional(),
+        typeSpeedWPM: z.number().min(1).max(300).optional(),
+        imageSendRatio: z.number().min(0).max(1).optional(),
+        videoSendRatio: z.number().min(0).max(1).optional(),
+        voiceSendRatio: z.number().min(0).max(1).optional(),
+        reactionRatio: z.number().min(0).max(1).optional(),
+        willSendSelf: z.boolean().optional(),
+        activityDistribution: z.array(z.any()).optional(), // Loose validation for now
+    }).optional(),
+});
+
+const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
+    // Admin authentication hook
+    fastify.addHook("onRequest", fastify.authenticateAdmin);
+
+    // GET / - List sessions
+    fastify.get("/", async (request, reply) => {
+        return await fastify.db.query.sessions.findMany({
+            orderBy: (sessions, { desc }) => [desc(sessions.createdAt)]
+        });
+    });
+
+    // GET /status - detailed status
+    fastify.get("/status", async (request, reply) => {
+        return await fastify.baileys.getAllSessionStates();
+    });
+
+    // GET /:id - Detail
+    fastify.get<{ Params: { id: string } }>("/:id", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        const session = await fastify.db.query.sessions.findFirst({
+            where: eq(sessions.id, id),
+        });
+        if (!session) return reply.code(404).send({ error: "Session not found" });
+        return session;
+    });
+
+    // POST / - Create Session
+    fastify.post<{ Body: z.infer<typeof CreateSessionSchema> }>("/", async (request, reply) => {
+        const result = CreateSessionSchema.safeParse(request.body);
+        if (!result.success) return reply.code(400).send(result.error);
+
+        const { phoneNumber, useProxy } = result.data;
+
+        try {
+            // 1. Generate Config
+            const metadata = generateSessionConfig(useProxy);
+            const fingerprint = ["chrome", "firefox", "edge"][Math.floor(Math.random() * 3)];
+
+            // 2. Insert DB
+            const [newSession] = await fastify.db.insert(sessions).values({
+                phoneNumber,
+                fingerprint,
+                isActive: true, // Start immediately
+                isConnected: false,
+                metadata: metadata as any,
+            }).returning();
+
+            // 3. Handle Proxy
+            if (useProxy) {
+                if (result.data.proxy) {
+                    await fastify.baileys.proxyService.setProxy(newSession.id.toString(), result.data.proxy);
+                }
+
+                // Ensure proxy is actually set if useProxy is true
+                const agent = await fastify.baileys.proxyService.getAgent(newSession.id.toString());
+                if (!agent && useProxy) {
+                    // If we require proxy but none set (and auto-assign disabled), we should probably fail or warn.
+                    // For now, let's fail to be safe.
+                    throw new Error("Proxy is required (useProxy: true) but no proxy details provided and auto-assignment is disabled.");
+                }
+            }
+
+            // 4. Start Session
+            await fastify.baileys.startSession(newSession.id.toString());
+
+            return newSession;
+        } catch (e: any) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to create session: " + e.message });
+        }
+    });
+
+    // PUT /:id/proxy - Enable/Disable Proxy
+    fastify.put<{ Params: { id: string }, Body: z.infer<typeof UpdateProxySchema> }>("/:id/proxy", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        const result = UpdateProxySchema.safeParse(request.body);
+        if (!result.success) return reply.code(400).send(result.error);
+        const { enable, proxy } = result.data;
+
+        try {
+            if (enable) {
+                if (proxy) {
+                    await fastify.baileys.proxyService.setProxy(id.toString(), proxy);
+                }
+
+                // Verify we have a proxy
+                const agent = await fastify.baileys.proxyService.getAgent(id.toString());
+                if (!agent) {
+                    return reply.code(400).send({
+                        error: "Proxy configuration missing. Please provide 'proxy' object with host, port, etc."
+                    });
+                }
+
+                const updated = await fastify.db.query.sessions.findFirst({ where: eq(sessions.id, id) });
+                const message = updated?.proxy ? "Proxy enabled" : "Proxy enabled (using global environment fallback)";
+                return { success: true, message, proxy: updated?.proxy };
+            } else {
+                // Disable proxy -> Set DB column to null
+                await fastify.db.update(sessions).set({ proxy: null }).where(eq(sessions.id, id));
+                return { success: true, message: "Proxy disabled (restart session to apply)" };
+            }
+        } catch (e: any) {
+            return reply.code(500).send({ error: "Failed to update proxy" });
+        }
+    });
+
+    // POST /:id/reset - Reset Session (Clear Auth & Restart)
+    fastify.post<{ Params: { id: string } }>("/:id/reset", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            // 1. Stop
+            await fastify.baileys.stopSession(id.toString());
+
+            // 2. Clear Auth Data (DB)
+            await fastify.db.delete(authentications).where(eq(authentications.sessionId, id));
+
+            // 3. Re-activate & Restart
+            await fastify.db.update(sessions)
+                .set({ isActive: true })
+                .where(eq(sessions.id, id));
+
+            await fastify.baileys.startSession(id.toString());
+
+            return { success: true, message: "Session reset successfully" };
+        } catch (e: any) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to reset session" });
+        }
+    });
+
+    // PUT /:id - Partial Update (Metadata)
+    fastify.put<{ Params: { id: string }; Body: any }>("/:id", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        const result = UpdateSessionSchema.safeParse(request.body);
+        if (!result.success) return reply.code(400).send(result.error);
+
+        const { metadata } = result.data;
+
+        try {
+            // We need to merge metadata, not overwrite blindly
+            const current = await fastify.db.query.sessions.findFirst({ where: eq(sessions.id, id) });
+            if (!current) return reply.code(404).send({ error: "Session not found" });
+
+            const currentMeta = current.metadata as any || {};
+            const newMeta = { ...currentMeta, ...metadata };
+
+            const [updated] = await fastify.db.update(sessions)
+                .set({ metadata: newMeta })
+                .where(eq(sessions.id, id))
+                .returning();
+
+            return updated;
+        } catch (e) {
+            return reply.code(500).send({ error: "Update failed" });
+        }
+    });
+
+    // DELETE /:id
+    fastify.delete<{ Params: { id: string } }>("/:id", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            await fastify.baileys.removeSessionData(id.toString());
+            return { success: true, message: "Session deleted" };
+        } catch (e) {
+            return reply.code(500).send({ error: "Delete failed" });
+        }
+    });
+
+    // Connect / Resume
+    fastify.post<{ Params: { id: string } }>("/:id/connect", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            // 1. Mark active in DB
+            await fastify.db.update(sessions)
+                .set({ isActive: true })
+                .where(eq(sessions.id, id));
+
+            // 2. Start
+            await fastify.baileys.startSession(id.toString());
+            return { success: true, message: "Session started" };
+        } catch (e: any) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to start session" });
+        }
+    });
+
+    // Disconnect (legacy/manual)
+    fastify.post<{ Params: { id: string } }>("/:id/disconnect", async (request, reply) => {
+        const { id } = request.params;
+        try {
+            await fastify.baileys.stopSession(id);
+            return { success: true };
+        } catch (e) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to disconnect session" });
+        }
+    });
+};
+
+export default adminSessionsRoutes;

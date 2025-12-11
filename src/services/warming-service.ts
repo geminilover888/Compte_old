@@ -144,22 +144,40 @@ export class WarmingService {
             with: {
                 targetSession: true,
                 sourceSession: true,
+                targetGroup: true,
             },
         });
 
         if (!link) return;
-        if (!link.targetSession?.phoneNumber) return;
 
-        // Check if BOTH sessions are active AND connected
-        if (
-            !link.sourceSession?.isActive ||
-            !link.sourceSession?.isConnected ||
-            !link.targetSession?.isActive ||
-            !link.targetSession?.isConnected
-        ) {
-            console.log(
-                `[Warming] Stopping link ${linkId}: One or both sessions disconnected or inactive.`,
-            );
+        let destinationJid: string | undefined;
+
+        if (link.linkType === 'group' && link.targetGroup) {
+            destinationJid = link.targetGroup.groupChatId as string;
+            // For groups, we only check if source is active/connected
+            if (!link.sourceSession?.isActive || !link.sourceSession?.isConnected) {
+                console.log(`[Warming] Stopping Group Link ${linkId}: Source session disconnected/inactive.`);
+                return;
+            }
+        } else if (link.linkType === 'dm' && link.targetSession) {
+            destinationJid = link.targetSession.phoneNumber ? `${link.targetSession.phoneNumber}@s.whatsapp.net` : undefined;
+
+            // Check if BOTH sessions are active AND connected
+            if (
+                !link.sourceSession?.isActive ||
+                !link.sourceSession?.isConnected ||
+                !link.targetSession?.isActive ||
+                !link.targetSession?.isConnected
+            ) {
+                console.log(
+                    `[Warming] Stopping DM Link ${linkId}: One or both sessions disconnected or inactive.`,
+                );
+                return;
+            }
+        }
+
+        if (!destinationJid) {
+            console.log(`[Warming] Link ${linkId} has no valid destination.`);
             return;
         }
 
@@ -267,7 +285,7 @@ export class WarmingService {
             const presence = contentType === 'voice' ? 'recording' : 'composing';
             await this.fastify.baileys.sendPresenceUpdate(
                 link.sourceSessionId.toString(),
-                link.targetSession.phoneNumber,
+                destinationJid,
                 presence
             );
 
@@ -277,19 +295,19 @@ export class WarmingService {
             // 3. Send Message
             await this.fastify.baileys.sendMessage(
                 link.sourceSessionId.toString(),
-                link.targetSession.phoneNumber,
+                destinationJid,
                 payload,
             );
 
             // 4. Send Paused Presence
             await this.fastify.baileys.sendPresenceUpdate(
                 link.sourceSessionId.toString(),
-                link.targetSession.phoneNumber,
+                destinationJid,
                 'paused'
             );
 
             console.log(
-                `[Warming] Session ${link.sourceSessionId} sent to ${link.targetSessionId} (${messagesRemaining} left): ${logContent}`,
+                `[Warming] Session ${link.sourceSessionId} sent to ${destinationJid} (${messagesRemaining} left): ${logContent}`,
             );
 
         } catch (e) {

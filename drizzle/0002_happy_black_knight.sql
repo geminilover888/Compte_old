@@ -1,1 +1,1 @@
-ALTER TABLE "sessions" DROP COLUMN "activity";
+-- ALTER TABLE "sessions" DROP COLUMN "activity";

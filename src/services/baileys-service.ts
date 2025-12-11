@@ -25,6 +25,10 @@ export class BaileysService {
         this.proxyService = new ProxyService(fastify);
     }
 
+    getSessionSocket(sessionId: string): WASocket | undefined {
+        return this.sessions.get(sessionId)?.socket;
+    }
+
     async initSessions(fastify: FastifyInstance) {
         // Reset all sessions to disconnected state on startup
         await fastify.db.update(sessions).set({ isConnected: false });
@@ -296,5 +300,50 @@ export class BaileysService {
         const jid = to.includes('@') ? to : `${to}@s.whatsapp.net`;
         console.log(`[Baileys] Sending presence '${type}' to ${jid} from session ${sessionId}`);
         await session.socket.sendPresenceUpdate(type, jid);
+    }
+
+    // Group Management
+    private toJid(phoneOrJid: string) {
+        return phoneOrJid.includes('@') ? phoneOrJid : `${phoneOrJid}@s.whatsapp.net`;
+    }
+
+    async createGroup(sessionId: string, subject: string, participants: string[]) {
+        const session = this.sessions.get(sessionId);
+        if (!session?.socket) throw new Error(`Session ${sessionId} not active`);
+
+        const pJids = participants.map(p => this.toJid(p));
+        return await session.socket.groupCreate(subject, pJids);
+    }
+
+    async getGroupMetadata(sessionId: string, jid: string) {
+        const session = this.sessions.get(sessionId);
+        if (!session?.socket) throw new Error(`Session ${sessionId} active`);
+        return await session.socket.groupMetadata(jid);
+    }
+
+    async groupParticipantsUpdate(sessionId: string, jid: string, participants: string[], action: "add" | "remove" | "promote" | "demote") {
+        const session = this.sessions.get(sessionId);
+        if (!session?.socket) throw new Error(`Session ${sessionId} not active`);
+
+        const pJids = participants.map(p => this.toJid(p));
+        return await session.socket.groupParticipantsUpdate(jid, pJids, action);
+    }
+
+    async getGroupInviteCode(sessionId: string, jid: string) {
+        const session = this.sessions.get(sessionId);
+        if (!session?.socket) throw new Error(`Session ${sessionId} not active`);
+        return await session.socket.groupInviteCode(jid);
+    }
+
+    async groupAcceptInvite(sessionId: string, code: string) {
+        const session = this.sessions.get(sessionId);
+        if (!session?.socket) throw new Error(`Session ${sessionId} not active`);
+        return await session.socket.groupAcceptInvite(code);
+    }
+
+    async getJoinedGroups(sessionId: string) {
+        const session = this.sessions.get(sessionId);
+        if (!session?.socket) throw new Error(`Session ${sessionId} not active`);
+        return await session.socket.groupFetchAllParticipating();
     }
 }

@@ -1,1 +1,1 @@
-ALTER TABLE "group_chats" ADD COLUMN "metadata" jsonb;
+-- ALTER TABLE "group_chats" ADD COLUMN "metadata" jsonb;
