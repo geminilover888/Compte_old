@@ -20,11 +20,17 @@ export default fp(async (fastify) => {
       } else if (job.name === "warmingMessage") {
         const { linkId } = job.data;
         await fastify.baileys.warmingService.processWarmingMessage(linkId);
+      } else if (job.name === "daily-growth-trigger") {
+        await fastify.linkGrowth.scheduleDailyGrowth();
+      } else if (job.name === "create-link") {
+        const { sessionId } = job.data;
+        await fastify.linkGrowth.executeScheduledLinkCreation(sessionId);
       }
     },
     { connection },
   );
 
+  fastify.decorate("redis", connection);
   fastify.decorate("queue", sessionQueue);
 
   fastify.addHook("onClose", async () => {
@@ -36,5 +42,6 @@ export default fp(async (fastify) => {
 declare module "fastify" {
   interface FastifyInstance {
     queue: Queue;
+    redis: IORedis;
   }
 }

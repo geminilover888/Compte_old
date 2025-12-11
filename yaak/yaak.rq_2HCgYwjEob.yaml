@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_2HCgYwjEob
+createdAt: 2025-12-11T12:34:26.043853200
+updatedAt: 2025-12-11T12:34:37.653443400
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_xbGgXwCEmQ
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: ''
+sortPriority: 2000.0008
+url: ${[ backend ]}/admin/group-chats
+urlParameters: []

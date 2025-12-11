@@ -12,7 +12,7 @@ export default fp<FastifySwaggerOptions & FastifySwaggerUiOptions>(async (fastif
             },
             servers: [
                 {
-                    url: 'http://localhost:3000',
+                    url: 'http://localhost:3970',
                     description: 'Development server'
                 }
             ]

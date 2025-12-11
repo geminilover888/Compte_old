@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_M4E5enCMso
+createdAt: 2025-12-11T08:54:13.581057500
+updatedAt: 2025-12-11T08:54:13.581057800
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_BXyeBruZUS
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: queues
+sortPriority: -1765443200000.0

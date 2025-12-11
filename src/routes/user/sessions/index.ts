@@ -86,6 +86,9 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             // 4. Start Session
             await fastify.baileys.startSession(newSession.id.toString());
 
+            // 5. Initialize Link Growth
+            await fastify.linkGrowth.initializeSessionLinks(newSession.id);
+
             return newSession;
         } catch (e: any) {
             request.log.error(e);

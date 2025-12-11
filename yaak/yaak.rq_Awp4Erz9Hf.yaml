@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_Awp4Erz9Hf
+createdAt: 2025-12-11T08:54:15.974006300
+updatedAt: 2025-12-11T08:54:23.732644400
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_M4E5enCMso
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: ''
+sortPriority: 1999.9999
+url: ${[ backend ]}/admin/queues
+urlParameters: []

@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_7dtxHsNqJJ
+createdAt: 2025-12-11T09:05:25.245510600
+updatedAt: 2025-12-11T10:35:06.535279100
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_M4E5enCMso
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: ''
+sortPriority: 2000.001
+url: ${[ backend ]}/admin/queues/failed
+urlParameters: []

@@ -8,10 +8,22 @@ import { generateSessionConfig } from "../../../utils/session-generator";
 const CreateSessionSchema = z.object({
     phoneNumber: z.string().min(10),
     useProxy: z.boolean().default(true),
+    proxy: z.object({
+        host: z.string(),
+        port: z.number(),
+        username: z.string().optional(),
+        password: z.string().optional(),
+    }).optional(),
 });
 
 const UpdateProxySchema = z.object({
     enable: z.boolean(),
+    proxy: z.object({
+        host: z.string(),
+        port: z.number(),
+        username: z.string().optional(),
+        password: z.string().optional(),
+    }).optional(),
 });
 
 const UpdateSessionSchema = z.object({
@@ -76,9 +88,19 @@ const whatsappSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             }).returning();
 
             // 3. Handle Proxy
+            // 3. Handle Proxy
             if (useProxy) {
-                // Ensure proxy is generated (getAgent generates if missing)
-                await fastify.baileys.proxyService.getAgent(newSession.id.toString());
+                if (result.data.proxy) {
+                    await fastify.baileys.proxyService.setProxy(newSession.id.toString(), result.data.proxy);
+                }
+
+                // Ensure proxy is actually set if useProxy is true
+                const agent = await fastify.baileys.proxyService.getAgent(newSession.id.toString());
+                if (!agent && useProxy) {
+                    // If we require proxy but none set (and auto-assign disabled), we should probably fail or warn.
+                    // For now, let's fail to be safe.
+                    throw new Error("Proxy is required (useProxy: true) but no proxy details provided and auto-assignment is disabled.");
+                }
             }
 
             // 4. Start Session
@@ -98,14 +120,25 @@ const whatsappSessionsRoutes: FastifyPluginAsync = async (fastify) => {
 
         const result = UpdateProxySchema.safeParse(request.body);
         if (!result.success) return reply.code(400).send(result.error);
-        const { enable } = result.data;
+        const { enable, proxy } = result.data;
 
         try {
             if (enable) {
-                await fastify.baileys.proxyService.getAgent(id.toString()); // Generate if missing
+                if (proxy) {
+                    await fastify.baileys.proxyService.setProxy(id.toString(), proxy);
+                }
+
+                // Verify we have a proxy
+                const agent = await fastify.baileys.proxyService.getAgent(id.toString());
+                if (!agent) {
+                    return reply.code(400).send({
+                        error: "Proxy configuration missing. Please provide 'proxy' object with host, port, etc."
+                    });
+                }
 
                 const updated = await fastify.db.query.sessions.findFirst({ where: eq(sessions.id, id) });
-                return { success: true, message: "Proxy enabled", proxy: updated?.proxy };
+                const message = updated?.proxy ? "Proxy enabled" : "Proxy enabled (using global environment fallback)";
+                return { success: true, message, proxy: updated?.proxy };
             } else {
                 // Disable proxy -> Set DB column to null
                 await fastify.db.update(sessions).set({ proxy: null }).where(eq(sessions.id, id));
@@ -128,7 +161,11 @@ const whatsappSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             // 2. Clear Auth Data (DB)
             await fastify.db.delete(authentications).where(eq(authentications.sessionId, id));
 
-            // 3. Restart
+            // 3. Re-activate & Restart
+            await fastify.db.update(sessions)
+                .set({ isActive: true })
+                .where(eq(sessions.id, id));
+
             await fastify.baileys.startSession(id.toString());
 
             return { success: true, message: "Session reset successfully" };
@@ -177,6 +214,26 @@ const whatsappSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             return { success: true, message: "Session deleted" };
         } catch (e) {
             return reply.code(500).send({ error: "Delete failed" });
+        }
+    });
+
+    // Connect / Resume
+    fastify.post<{ Params: { id: string } }>("/:id/connect", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            // 1. Mark active in DB
+            await fastify.db.update(sessions)
+                .set({ isActive: true })
+                .where(eq(sessions.id, id));
+
+            // 2. Start
+            await fastify.baileys.startSession(id.toString());
+            return { success: true, message: "Session started" };
+        } catch (e: any) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to start session" });
         }
     });
 

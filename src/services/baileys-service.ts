@@ -135,6 +135,13 @@ export class BaileysService {
             defaultQueryTimeoutMs: 60000, // Fail requests > 60s
         });
 
+        // Initial state - Register BEFORE listeners to capture early events
+        this.sessions.set(sessionId, {
+            sessionId,
+            socket,
+            connectionState: { connection: 'close' }, // Default
+        });
+
         socket.ev.on("creds.update", saveCreds);
 
         socket.ev.on("connection.update", async (update: Partial<ConnectionState>) => {
@@ -250,13 +257,6 @@ export class BaileysService {
                     }
                 }
             }
-        });
-
-        // Initial state
-        this.sessions.set(sessionId, {
-            sessionId,
-            socket,
-            connectionState: { connection: 'close' }, // Default
         });
     }
 

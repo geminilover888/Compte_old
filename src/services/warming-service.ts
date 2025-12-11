@@ -121,6 +121,13 @@ export class WarmingService {
     }
 
     async scheduleWarmingMessage(linkId: number, delayMs: number) {
+        // Check if queue is paused
+        const isPaused = await this.fastify.redis.get("queue:paused");
+        if (isPaused === "true") {
+            console.log(`[Warming] Queue is paused. Skipping schedule for link ${linkId}`);
+            return;
+        }
+
         // Use Redis queue to schedule
         // delayMs should be calculated based on interval
         await this.fastify.queue.add(

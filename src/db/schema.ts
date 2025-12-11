@@ -75,10 +75,15 @@ export const sessionsRelations = relations(sessions, ({ one, many }) => ({
   incomingLinks: many(links, { relationName: "targetLink" }),
 }));
 
+export interface GroupChatMetadata {
+  targetNumberOfUser: number;
+}
+
 export const groupChats = pgTable("group_chats", {
   id: serial("id").primaryKey(),
-  groupChatId: integer("group_chat_id"),
+  groupChatId: text("group_chat_id"),
   ownerId: integer("owner_id").references(() => users.id),
+  metadata: jsonb("metadata").$type<GroupChatMetadata>(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -130,6 +135,9 @@ export const globalConfig = pgTable("global_config", {
   maxConsecutiveMessageCount: integer("max_consecutive_msg_count").default(5),
   maxGroupMembers: integer("max_group_members").default(50),
   scalingFactor: doublePrecision("scaling_factor").default(1.0),
+  scalingCeiling: integer("scaling_ceiling").default(60),
+  scalingCeilingIncrement: integer("scaling_ceiling_increment").default(10),
+  maxLinksPerUser: integer("max_links_per_user").default(100),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
