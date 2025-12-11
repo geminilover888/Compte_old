@@ -1,7 +1,7 @@
 import makeWASocket, { DisconnectReason, ConnectionState, WASocket } from "baileys";
 import { FastifyInstance } from "fastify";
 import { sessions, links, authentications } from "../db/schema";
-import { eq, or, sql } from "drizzle-orm";
+import { eq, or, sql, and } from "drizzle-orm";
 import { Boom } from "@hapi/boom";
 import { usePostgresAuthState } from "./auth-service";
 import { WarmingService } from "./warming-service";
@@ -130,13 +130,16 @@ export class BaileysService {
             printQRInTerminal: true,
             syncFullHistory: false,
             browser: ["Compte", "Chrome", "1.0.0"],
-            agent: agent // Inject proxy agent
+            agent: agent, // Inject proxy agent
+            connectTimeoutMs: 60000, // Fail if handshake takes > 60s
+            defaultQueryTimeoutMs: 60000, // Fail requests > 60s
         });
 
         socket.ev.on("creds.update", saveCreds);
 
         socket.ev.on("connection.update", async (update: Partial<ConnectionState>) => {
-            const { connection, lastDisconnect } = update;
+            const { connection, lastDisconnect, qr } = update;
+            console.log(`[Baileys] Session ${sessionId} update: ${connection || 'no-state'} (QR: ${!!qr})`);
 
             const session = this.sessions.get(sessionId);
             if (session) {
@@ -183,6 +186,69 @@ export class BaileysService {
                 await this.fastify.db.update(sessions)
                     .set({ totalMessagesReceived: sql`${sessions.totalMessagesReceived} + ${incomingCount}` })
                     .where(eq(sessions.id, parseInt(sessionId)));
+
+                // Handle Reaction Logic
+                const currentSession = await this.fastify.db.query.sessions.findFirst({
+                    where: eq(sessions.id, parseInt(sessionId))
+                });
+
+                const meta = currentSession?.metadata as any;
+                const ratio = meta?.reactionRatio || 0; // 0-1, e.g. 0.5 
+
+                const readReceiptProb = meta?.readReceiptProbability || 0;
+
+                for (const msg of messages) {
+                    if (msg.key.fromMe) continue;
+
+                    const senderJid = msg.key.remoteJid;
+                    if (!senderJid) continue;
+
+                    const senderPhone = senderJid.split('@')[0];
+
+                    // Check if sender is an active session in our DB (Warming Peer)
+                    const senderSession = await this.fastify.db.query.sessions.findFirst({
+                        where: and(
+                            eq(sessions.phoneNumber, senderPhone),
+                            eq(sessions.isActive, true)
+                        )
+                    });
+
+                    if (!senderSession) continue;
+
+                    // 1. Reaction Logic
+                    if (Math.random() < ratio) {
+                        const emojis = ['❤️', '👍', '🤣', '😂', '😊'];
+                        const reactionEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                        // Add delay (2-8s)
+                        const reactionDelay = 2000 + Math.random() * 6000;
+
+                        setTimeout(async () => {
+                            try {
+                                console.log(`[Baileys] Session ${sessionId} reacting with ${reactionEmoji} to ${msg.key.remoteJid}`);
+                                await socket.sendMessage(msg.key.remoteJid!, {
+                                    react: { text: reactionEmoji, key: msg.key }
+                                });
+                            } catch (e) {
+                                console.error(`[Baileys] Failed to react:`, e);
+                            }
+                        }, reactionDelay);
+                    }
+
+                    // 2. Read Receipt Logic
+                    if (Math.random() < readReceiptProb) {
+                        // Delay read receipt slightly (1-5s) to mimic human
+                        const readDelay = 1000 + Math.random() * 4000;
+                        setTimeout(async () => {
+                            try {
+                                // Mark as read
+                                await socket.readMessages([msg.key]);
+                                // console.log(`[Baileys] Session ${sessionId} sent read receipt to ${msg.key.remoteJid}`);
+                            } catch (e) {
+                                console.error(`[Baileys] Failed to send read receipt:`, e);
+                            }
+                        }, readDelay);
+                    }
+                }
             }
         });
 
@@ -196,32 +262,32 @@ export class BaileysService {
 
     private DEV_MODE = false; // Disabled to allow real messages
 
-    async sendMessage(sessionId: string, to: string, text: string) {
+    async sendMessage(sessionId: string, to: string, content: any) {
         if (this.DEV_MODE) {
-            console.log(`[DEV] Simulating send: From ${sessionId} To ${to}: "${text}"`);
+            console.log(`[DEV_MODE] Session ${sessionId} would send to ${to}:`, content);
             return;
         }
 
         const session = this.sessions.get(sessionId);
-        if (!session || !session.socket) {
-            throw new Error(`Session ${sessionId} not found or not connected`);
+        if (!session?.socket) {
+            throw new Error(`Session ${sessionId} not active`);
         }
 
-        // Add jitter to delay slightly
-        // await new Promise(resolve => setTimeout(resolve, Math.random() * 1000));
+        // Handle Text vs Object
+        const payload = typeof content === 'string' ? { text: content } : content;
 
-        // Use standard Jid format if not provided
+        // Ensure JID
         const jid = to.includes('@') ? to : `${to}@s.whatsapp.net`;
 
-        await session.socket.sendMessage(jid, { text });
+        await session.socket.sendMessage(jid, payload);
 
-        // Increment sent count
+        // Update DB stats
         await this.fastify.db.update(sessions)
             .set({ totalMessagesSent: sql`${sessions.totalMessagesSent} + 1` })
             .where(eq(sessions.id, parseInt(sessionId)));
     }
 
-    async sendPresenceUpdate(sessionId: string, to: string, type: 'composing' | 'paused') {
+    async sendPresenceUpdate(sessionId: string, to: string, type: 'composing' | 'paused' | 'recording') {
         const session = this.sessions.get(sessionId);
         if (!session || !session.socket) {
             console.warn(`[Baileys] sendPresenceUpdate: Session ${sessionId} not found`);

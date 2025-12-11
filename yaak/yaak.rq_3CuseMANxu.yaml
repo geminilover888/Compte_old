@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_3CuseMANxu
 createdAt: 2025-12-10T12:48:43.352148300
-updatedAt: 2025-12-10T14:40:13.059098700
+updatedAt: 2025-12-11T05:01:18.512228100
 workspaceId: wk_dvoGG6uKG4
 folderId: fl_AvBWfxfrdd
 authentication: {}
@@ -10,7 +10,7 @@ authenticationType: null
 body:
   text: |-
     {
-      "phoneNumber": "601153609801"
+      "phoneNumber": "60108189801"
     }
 bodyType: application/json
 description: ''

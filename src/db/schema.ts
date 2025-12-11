@@ -21,6 +21,26 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+
+export interface SessionMetadata {
+  language: 'en' | 'cn';
+  internalChatConsent: boolean;
+  readReceiptProbability: number;
+  typeSpeedWPM: number;
+  imageSendRatio: number;
+  videoSendRatio: number;
+  voiceSendRatio: number;
+  reactionRatio: number;
+  maxNewChatPerDay: number;
+  willSendSelf: boolean;
+  participatesInGroups: boolean;
+  activityDistribution: Array<{
+    startTime: string;
+    endTime: string;
+    intensity: number;
+  }>;
+}
+
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),
   ownerId: integer("owner_id").references(() => users.id),
@@ -41,25 +61,7 @@ export const sessions = pgTable("sessions", {
   totalMessagesSent: integer("total_messages_sent").default(0),
   totalMessagesReceived: integer("total_messages_received").default(0),
 
-  activityDistribution: jsonb("activity").$type<
-    Array<{
-      startTime: string;
-      endTime: string;
-      intensity: number;
-    }>
-  >(),
-
-  metadata: jsonb("metadata").$type<{
-    internalChatConsent: boolean;
-    readReceiptProbability: number;
-    typeSpeedWPM: number;
-    mediaSendRatio: number;
-    voiceSendRatio: number;
-    reactionRatio: number;
-    maxNewChatPerDay: number;
-    willSendSelf: boolean;
-    participatesInGroups: boolean;
-  }>(),
+  metadata: jsonb("metadata").$type<SessionMetadata>(),
 
   createdAt: timestamp("created_at").defaultNow(),
 });

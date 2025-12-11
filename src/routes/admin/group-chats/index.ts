@@ -23,11 +23,7 @@ const groupChatsRoutes: FastifyPluginAsync = async (fastify) => {
         return groupChat;
     });
 
-    // POST / - Create group chat
-    fastify.post<{ Body: typeof groupChats.$inferInsert }>("/", async (request, reply) => {
-        const newGroupChat = await fastify.db.insert(groupChats).values(request.body).returning();
-        return newGroupChat[0];
-    });
+
 
     // PUT /:id - Update group chat
     fastify.put<{ Params: { id: string }; Body: Partial<typeof groupChats.$inferInsert> }>(

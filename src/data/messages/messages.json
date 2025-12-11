@@ -1,0 +1,3002 @@
+[
+    {
+        "message": "Hey Jordan, did you see the tech news this morning?"
+    },
+    {
+        "message": "No, I haven't had a chance to look yet. What happened?"
+    },
+    {
+        "message": "Another massive AI model just dropped. It's supposed to be lightyears ahead of the last one."
+    },
+    {
+        "message": "Seriously? It feels like the last big one was only a month ago."
+    },
+    {
+        "message": "I know, right? The pace is absolutely relentless."
+    },
+    {
+        "message": "So, what can this new one do? Make coffee yet?"
+    },
+    {
+        "message": "Haha, not quite. But it can supposedly code an entire app from a sketch."
+    },
+    {
+        "message": "That is impressive. And a little terrifying."
+    },
+    {
+        "message": "Tell me about it. I was just getting used to the current tools."
+    },
+    {
+        "message": "It makes you wonder where we'll be in five years."
+    },
+    {
+        "message": "Five years? I'm wondering where we'll be in five months at this rate."
+    },
+    {
+        "message": "Valid point. Remember when we thought smart assistants were peak tech?"
+    },
+    {
+        "message": "Yeah, asking for the weather felt so futuristic."
+    },
+    {
+        "message": "Now if it doesn't write my emails and debug my code, I'm disappointed."
+    },
+    {
+        "message": "We adapt so quickly to convenience."
+    },
+    {
+        "message": "It's true. But this shift feels different, doesn't it?"
+    },
+    {
+        "message": "How so?"
+    },
+    {
+        "message": "The internet changed how we access information. This is changing how we create it."
+    },
+    {
+        "message": "That's a deep way to put it. Generative tech vs just retrieval."
+    },
+    {
+        "message": "Exactly. I read an article saying the cost of intelligence is dropping to zero."
+    },
+    {
+        "message": "That sounds great for productivity, but what about the value of human effort?"
+    },
+    {
+        "message": "That's the big question. If a machine can write a novel, what's a human writer for?"
+    },
+    {
+        "message": "Maybe for the soul of it? The lived experience?"
+    },
+    {
+        "message": "I hope so. But honestly, some of these AI outputs are getting hard to distinguish."
+    },
+    {
+        "message": "I tried a blind test the other day with poetry. I failed."
+    },
+    {
+        "message": "You couldn't tell the human poem from the bot one?"
+    },
+    {
+        "message": "Nope. The bot one actually rhymed better."
+    },
+    {
+        "message": "That's hilarious and sad at the same time."
+    },
+    {
+        "message": "It really puts a spotlight on what 'creativity' actually means."
+    },
+    {
+        "message": "Is it just pattern matching? Or is there a spark?"
+    },
+    {
+        "message": "I'd like to believe in the spark. Otherwise, we are just wet robots."
+    },
+    {
+        "message": "Wet robots! Thanks for that image."
+    },
+    {
+        "message": "Anytime. But seriously, look at the trends."
+    },
+    {
+        "message": "Everything is converging. AI, hardware, data speeds."
+    },
+    {
+        "message": "It's the exponential curve. We are right at the knee of it."
+    },
+    {
+        "message": "I feel like I'm holding on for dear life sometimes."
+    },
+    {
+        "message": "Just trying to stay relevant is a full-time job."
+    },
+    {
+        "message": "Do you think we'll ever hit a plateau?"
+    },
+    {
+        "message": "Maybe. Physics has limits. Moore's Law is slowing down, isn't it?"
+    },
+    {
+        "message": "Sort of. We're hitting the atomic limit for transistors."
+    },
+    {
+        "message": "But then we have specialized chips coming out every week."
+    },
+    {
+        "message": "TPUs, LPUs, NPUs... I can't keep the acronyms straight."
+    },
+    {
+        "message": "It's all about parallel processing now."
+    },
+    {
+        "message": "And energy efficiency. That's the new bottleneck."
+    },
+    {
+        "message": "Oh, huge. These data centers are drinking electricity like water."
+    },
+    {
+        "message": "I read that one training run costs millions in energy bills."
+    },
+    {
+        "message": "It's not sustainable in the long run without a breakthrough."
+    },
+    {
+        "message": "Which brings us to fusion, but that's always 20 years away."
+    },
+    {
+        "message": "Maybe AI will help us solve fusion faster."
+    },
+    {
+        "message": "Now that would be a poetic loop. AI powering its own existence."
+    },
+    {
+        "message": "Sci-fi is becoming reality way too fast."
+    },
+    {
+        "message": "Speaking of sci-fi, have you seen the new VR headsets?"
+    },
+    {
+        "message": "The mixed reality ones? Yeah, the resolution is insane."
+    },
+    {
+        "message": "I tried one at the expo last weekend."
+    },
+    {
+        "message": "How was it? Did you get motion sick?"
+    },
+    {
+        "message": "Surprisingly, no. The latency is basically zero now."
+    },
+    {
+        "message": "That's the key. Once the lag is gone, your brain buys it."
+    },
+    {
+        "message": "I stood on the edge of a virtual cliff and my legs actually shook."
+    },
+    {
+        "message": "Your lizard brain took over."
+    },
+    {
+        "message": "Totally. I knew I was in a convention center, but I couldn't jump."
+    },
+    {
+        "message": "That kind of immersion is going to change entertainment forever."
+    },
+    {
+        "message": "And education. Imagine learning history by standing in ancient Rome."
+    },
+    {
+        "message": "Or surgery. Practicing on a virtual patient before the real thing."
+    },
+    {
+        "message": "It's definitely safer."
+    },
+    {
+        "message": "But I worry about people checking out of reality."
+    },
+    {
+        "message": "The 'Ready Player One' scenario?"
+    },
+    {
+        "message": "Yeah. Why fix the real world if the virtual one is perfect?"
+    },
+    {
+        "message": "That is a grim thought. The real world has... texture."
+    },
+    {
+        "message": "And smell. And consequences."
+    },
+    {
+        "message": "True. But for some, the escape will be too tempting."
+    },
+    {
+        "message": "I think we'll see a split. People who embrace it and people who reject it."
+    },
+    {
+        "message": "Neo-Luddites?"
+    },
+    {
+        "message": "Maybe. Or just people who value 'analog' experiences more."
+    },
+    {
+        "message": "I already see that with vinyl records and film cameras."
+    },
+    {
+        "message": "Exactly. High tech creates a nostalgia for low tech."
+    },
+    {
+        "message": "I bought a mechanical typewriter last month."
+    },
+    {
+        "message": "Did you really?"
+    },
+    {
+        "message": "Yeah, it forces me to think before I type. No backspace."
+    },
+    {
+        "message": "That sounds painful."
+    },
+    {
+        "message": "It's liberating in a way. No distractions. No notifications."
+    },
+    {
+        "message": "I get that. My phone buzzes every two minutes."
+    },
+    {
+        "message": "We are tethered to the cloud."
+    },
+    {
+        "message": "Have you tried a digital detox?"
+    },
+    {
+        "message": "I tried. Lasted about four hours."
+    },
+    {
+        "message": "The FOMO is real."
+    },
+    {
+        "message": "It is. I felt like I was missing some vital emergency."
+    },
+    {
+        "message": "Which usually turns out to be a meme your cousin sent."
+    },
+    {
+        "message": "Accuracy 100%."
+    },
+    {
+        "message": "So where does this go next? If we have AI and perfect VR?"
+    },
+    {
+        "message": "The Metaverse? Though I hate that buzzword."
+    },
+    {
+        "message": "It's overused, but the concept is sticking."
+    },
+    {
+        "message": "Digital twins of everything."
+    },
+    {
+        "message": "I heard factories are using digital twins to optimize production."
+    },
+    {
+        "message": "Yeah, simulate the assembly line before building it."
+    },
+    {
+        "message": "Efficiency is the god of the modern age."
+    },
+    {
+        "message": "But is it making us happier?"
+    },
+    {
+        "message": "That's the million-dollar question, isn't it?"
+    },
+    {
+        "message": "I think it's making us faster, but not necessarily happier."
+    },
+    {
+        "message": "Speaking of happiness, job security is a big part of that."
+    },
+    {
+        "message": "Oh, absolutely. And automation is shaking that foundation."
+    },
+    {
+        "message": "My cousin works in logistics. He says the warehouses are practically empty now."
+    },
+    {
+        "message": "Just robots zooming around?"
+    },
+    {
+        "message": "Yeah, and one guy monitoring screens. It used to be fifty people."
+    },
+    {
+        "message": "That is efficient, but where did those fifty people go?"
+    },
+    {
+        "message": "Gig economy, mostly. Driving cars, delivering food."
+    },
+    {
+        "message": "But even driving is on the chopping block with autonomous vehicles."
+    },
+    {
+        "message": "True. Once self-driving trucks are legal, it's game over for trucking jobs."
+    },
+    {
+        "message": "That's millions of jobs in the US alone."
+    },
+    {
+        "message": "We need a plan for that transition."
+    },
+    {
+        "message": "Universal Basic Income? Everyone talks about it."
+    },
+    {
+        "message": "It seems inevitable if there isn't enough work to go around."
+    },
+    {
+        "message": "But who pays for it? Tax the robots?"
+    },
+    {
+        "message": "Maybe. If a company saves millions on wages, tax the productivity."
+    },
+    {
+        "message": "It makes sense on paper. Politics is the hard part."
+    },
+    {
+        "message": "Always is. People define themselves by their work."
+    },
+    {
+        "message": "Without a job, what's the sense of purpose?"
+    },
+    {
+        "message": "We might need to redefine purpose. Art, community, caretaking."
+    },
+    {
+        "message": "A renaissance of the human touch."
+    },
+    {
+        "message": "I like that. Jobs that require empathy can't be automated easily."
+    },
+    {
+        "message": "Like nursing or teaching."
+    },
+    {
+        "message": "Exactly. An AI can diagnose, but can it comfort a patient?"
+    },
+    {
+        "message": "It can simulate comfort. 'I am sorry you are in pain.'"
+    },
+    {
+        "message": "Cold. Very cold."
+    },
+    {
+        "message": "But maybe better than a tired, overworked doctor?"
+    },
+    {
+        "message": "Ouch. Good point. AI doesn't get sleep deprived."
+    },
+    {
+        "message": "And it doesn't have bad days."
+    },
+    {
+        "message": "But it does have bias. That's another huge issue."
+    },
+    {
+        "message": "Garbage in, garbage out. If the training data is biased, the bot is biased."
+    },
+    {
+        "message": "I read about a hiring algorithm that penalized resumes with certain words."
+    },
+    {
+        "message": "Because it learned from past hiring decisions which were biased."
+    },
+    {
+        "message": "It just amplified the human prejudice."
+    },
+    {
+        "message": "And correcting that is harder than it looks."
+    },
+    {
+        "message": "Because we don't always know *how* it decides. The Black Box problem."
+    },
+    {
+        "message": "Right, deep learning networks are just massive matrices of weights."
+    },
+    {
+        "message": "Asking it 'why' doesn't give you a straight answer."
+    },
+    {
+        "message": "For hiring it's bad, but for criminal justice? It's terrifying."
+    },
+    {
+        "message": "Predictive policing algorithms."
+    },
+    {
+        "message": "Minority Report vibes."
+    },
+    {
+        "message": "We have to be so careful about where we deploy these systems."
+    },
+    {
+        "message": "Regulation is always ten steps behind the tech."
+    },
+    {
+        "message": "By the time a law is passed, the tech has mutated."
+    },
+    {
+        "message": "It's a cat and mouse game."
+    },
+    {
+        "message": "So, how do we stay safe? Personal data sovereignty?"
+    },
+    {
+        "message": "Owning your own data? That would be a start."
+    },
+    {
+        "message": "Right now, we give it away for free in exchange for using maps or email."
+    },
+    {
+        "message": "We are the product."
+    },
+    {
+        "message": "Old saying, but truer than ever."
+    },
+    {
+        "message": "I tried to de-google my life once. It was nearly impossible."
+    },
+    {
+        "message": "Everything is integrated. Single sign-on is a trap."
+    },
+    {
+        "message": "Convenience again. It always wins."
+    },
+    {
+        "message": "What if we had a decentralized identity? Blockchain based?"
+    },
+    {
+        "message": "Web3? I thought that hype died down."
+    },
+    {
+        "message": "The hype did, specifically the crypto speculation."
+    },
+    {
+        "message": "But the tech utility remains?"
+    },
+    {
+        "message": "Smart contracts and decentralized verification have value."
+    },
+    {
+        "message": "Imagine voting on the blockchain. Instant, verifiable, secure."
+    },
+    {
+        "message": "If you can solve the security endpoints. If my key is stolen, my vote is stolen."
+    },
+    {
+        "message": "True. No 'forgot password' link for the blockchain."
+    },
+    {
+        "message": "That's the barrier for mass adoption. People lose stuff."
+    },
+    {
+        "message": "I lose my keys once a week."
+    },
+    {
+        "message": "So we need better interfaces. Biometrics maybe?"
+    },
+    {
+        "message": "Face ID is pretty good these days."
+    },
+    {
+        "message": "Until someone makes a deepfake of your face."
+    },
+    {
+        "message": "And we are back to AI spoofing reality."
+    },
+    {
+        "message": "It's an endless arms race."
+    },
+    {
+        "message": "Security vs convenience. Privacy vs utility."
+    },
+    {
+        "message": "Do you think privacy is dead?"
+    },
+    {
+        "message": "Pretty much. If you carry a smartphone, you're tracked."
+    },
+    {
+        "message": "GPS, wifi triangulation, bluetooth beacons."
+    },
+    {
+        "message": "I walked past a store and got a coupon for it instantly."
+    },
+    {
+        "message": "That's mild. Wait until the ads appear on your AR glasses."
+    },
+    {
+        "message": "Walking down the street will look like Times Square."
+    },
+    {
+        "message": "Ad-blockers for real life. That will be a premium subscription."
+    },
+    {
+        "message": "Pay to see the world as it is. Dystopian."
+    },
+    {
+        "message": "Very cyberpunk."
+    },
+    {
+        "message": "Speaking of cyberpunk, have you seen the neural interface tech?"
+    },
+    {
+        "message": "Brain-computer interfaces? Like Neuralink?"
+    },
+    {
+        "message": "Yeah. Controlling a mouse with your thoughts."
+    },
+    {
+        "message": "It's amazing for people with paralysis."
+    },
+    {
+        "message": "Life changing. But for healthy people?"
+    },
+    {
+        "message": "Ideally to increase bandwidth between brain and cloud."
+    },
+    {
+        "message": "I don't know if I want a chip in my skull."
+    },
+    {
+        "message": "What if it let you learn a language in a minute?"
+    },
+    {
+        "message": "Matrix style? 'I know Kung Fu'?"
+    },
+    {
+        "message": "Exactly. Would you do it then?"
+    },
+    {
+        "message": "Maybe. If it was removable."
+    },
+    {
+        "message": "Like a really invasive earbud."
+    },
+    {
+        "message": "Haha, sure. But the surgery part is a hurdle."
+    },
+    {
+        "message": "They are working on non-invasive caps. Read your mind from the outside."
+    },
+    {
+        "message": "That's almost scarier. Can they read my thoughts without me knowing?"
+    },
+    {
+        "message": "Current resolution is low. 'Moving arm left' vs 'Thinking about pizza'."
+    },
+    {
+        "message": "But give it ten years."
+    },
+    {
+        "message": "Mind reading privacy laws. We'll need those."
+    },
+    {
+        "message": "The 5th amendment for your neurons."
+    },
+    {
+        "message": "The future is going to be legally complicated."
+    },
+    {
+        "message": "And philosophically messy."
+    },
+    {
+        "message": "But never boring."
+    },
+    {
+        "message": "Definitely not boring."
+    },
+    {
+        "message": "You said 'never boring', but sometimes I miss 'boring'."
+    },
+    {
+        "message": "Stable is boring. Innovation is chaotic."
+    },
+    {
+        "message": "Speaking of chaos, did you read about the quantum breakthrough?"
+    },
+    {
+        "message": "Which one? There's a new one every week."
+    },
+    {
+        "message": "They stabilized qubits for longer than a few milliseconds."
+    },
+    {
+        "message": "That is huge. Error correction is the holy grail of quantum."
+    },
+    {
+        "message": "Once we have fault-tolerant quantum computers, everything changes."
+    },
+    {
+        "message": "Encryption breaks immediately. RSA is toast."
+    },
+    {
+        "message": "Yeah, all current banking security becomes obsolete."
+    },
+    {
+        "message": "We need post-quantum cryptography now."
+    },
+    {
+        "message": "I think NIST is already standardizing some algorithms."
+    },
+    {
+        "message": "Better hurry up. If a bad actor gets a quantum computer first..."
+    },
+    {
+        "message": "Digital apocalypse. Access to everything."
+    },
+    {
+        "message": "But think of the upside. Drug discovery."
+    },
+    {
+        "message": "Simulating molecular folding perfectly."
+    },
+    {
+        "message": "We could cure diseases that are untouchable today."
+    },
+    {
+        "message": "Alzheimer's, cancer, maybe even aging itself."
+    },
+    {
+        "message": "It's a double-edged sword, like all powerful tech."
+    },
+    {
+        "message": "The simulation theory gets a boost too."
+    },
+    {
+        "message": "If we can simulate a universe, maybe we are in one?"
+    },
+    {
+        "message": "Don't start with that. I want to enjoy my coffee as if it's real."
+    },
+    {
+        "message": "Haha, fair enough. Real caffeine is required."
+    },
+    {
+        "message": "But hardware is hitting walls elsewhere. Rare earth metals."
+    },
+    {
+        "message": "Mining is a dirty business. The supply chain is fragile."
+    },
+    {
+        "message": "Lithium, Cobalt. We need them for batteries and chips."
+    },
+    {
+        "message": "And most of it comes from conflict zones or geopolitical rivals."
+    },
+    {
+        "message": "Recycling needs to step up. Urban mining."
+    },
+    {
+        "message": "Extracting gold from old phones?"
+    },
+    {
+        "message": "Yeah, there's more gold in a ton of iPhones than a ton of ore."
+    },
+    {
+        "message": "We are just burying it in landfills right now."
+    },
+    {
+        "message": "Wasteful. Circular economy is the only way forward."
+    },
+    {
+        "message": "Designed to be disassembled."
+    },
+    {
+        "message": "Right now, everything is glued shut. Right to Repair."
+    },
+    {
+        "message": "I tried to replace my phone battery. broke the screen."
+    },
+    {
+        "message": "They make it hard on purpose."
+    },
+    {
+        "message": "Planned obsolescence. Buy the new one in two years."
+    },
+    {
+        "message": "Maybe that changes if resources get scarce enough."
+    },
+    {
+        "message": "Or if regulations force them. Like the USB-C mandate in EU."
+    },
+    {
+        "message": "That was a win for consumers. One cable for everything."
+    },
+    {
+        "message": "Finally. My drawer of cables can shrink."
+    },
+    {
+        "message": "So, hardware is evolving. What about the interface?"
+    },
+    {
+        "message": "We mentioned Neuralink, but what about voice?"
+    },
+    {
+        "message": "Voice is getting better, but I still feel weird talking to my room."
+    },
+    {
+        "message": "It's the context. In public it's awkward."
+    },
+    {
+        "message": "Sub-vocalization tech is cool. You just move your jaw slightly."
+    },
+    {
+        "message": "Like silent speech? That would be great for privacy."
+    },
+    {
+        "message": "And for not looking crazy on the subway."
+    },
+    {
+        "message": "I saw a guy with smart glasses talking to the air yesterday."
+    },
+    {
+        "message": "Probably on a call or dictating a note."
+    },
+    {
+        "message": "Still looks like he's hallucinating."
+    },
+    {
+        "message": "Social norms haven't caught up to the tech."
+    },
+    {
+        "message": "Remember when Bluetooth headsets first came out?"
+    },
+    {
+        "message": "The 'crazy person talking to themselves' era."
+    },
+    {
+        "message": "Now everyone has AirPods."
+    },
+    {
+        "message": "We got used to it. We'll get used to glasses too."
+    },
+    {
+        "message": "If they look normal. Not like you're wearing a toaster on your face."
+    },
+    {
+        "message": "Fashion tech is a hard nut to crack."
+    },
+    {
+        "message": "Apple Vision Pro is still huge."
+    },
+    {
+        "message": "It's a computer on your face. Not everyday wear."
+    },
+    {
+        "message": "Google Glass was too early. And too creepy with the camera."
+    },
+    {
+        "message": "The 'Glasshole' stigma."
+    },
+    {
+        "message": "Privacy again. We really care about being recorded."
+    },
+    {
+        "message": "But we record everything ourselves with phones."
+    },
+    {
+        "message": "It's about control. I see you holding a phone."
+    },
+    {
+        "message": "Glasses are subtle. You don't know if they are on."
+    },
+    {
+        "message": "Maybe a recording light should be mandatory."
+    },
+    {
+        "message": "Hardwire it to the camera power. Can't be hacked."
+    },
+    {
+        "message": "Smart solution."
+    },
+    {
+        "message": "What about haptics? Touching the virtual."
+    },
+    {
+        "message": "Gloves? Suits?"
+    },
+    {
+        "message": "Ultrasound waves. Feeling textures in mid-air."
+    },
+    {
+        "message": "That sounds like magic."
+    },
+    {
+        "message": "It's physics. Constructive interference creating pressure points."
+    },
+    {
+        "message": "So I could feel a virtual button click?"
+    },
+    {
+        "message": "Exactly. No gloves needed."
+    },
+    {
+        "message": "That would make car dashboards safer. Touchscreens are terrible for driving."
+    },
+    {
+        "message": "You have to look at them. Buttons you can feel."
+    },
+    {
+        "message": "If we can project buttons in the air that you can feel, that's the future."
+    },
+    {
+        "message": "Holographic controls with haptic feedback."
+    },
+    {
+        "message": "Tony Stark style."
+    },
+    {
+        "message": "We always go back to Iron Man."
+    },
+    {
+        "message": "He had the best UI designer."
+    },
+    {
+        "message": "Jarvis was the ultimate UI."
+    },
+    {
+        "message": "Just talk and gesture. No keyboard."
+    },
+    {
+        "message": "Keyboards are ancient. QWERTY was for typewriters."
+    },
+    {
+        "message": "To prevent jamming! We don't have hammers anymore."
+    },
+    {
+        "message": "Yet we are stuck with the layout."
+    },
+    {
+        "message": "Path dependence. It's hard to change what billions know."
+    },
+    {
+        "message": "I tried Dvorak once. My brain hurt."
+    },
+    {
+        "message": "It's faster once you learn it, apparently."
+    },
+    {
+        "message": "Life is too short to relearn typing."
+    },
+    {
+        "message": "Unless Neuralink just downloads the skill."
+    },
+    {
+        "message": "Touch\u00e9. Back to the brain chips."
+    },
+    {
+        "message": "Everything leads back to the brain."
+    },
+    {
+        "message": "The ultimate processor."
+    },
+    {
+        "message": "For now. Until quantum takes over."
+    },
+    {
+        "message": "Quantum brains? That's a theory too."
+    },
+    {
+        "message": "Penrose? Microtubules?"
+    },
+    {
+        "message": "Yeah, consciousness as a quantum phenomenon."
+    },
+    {
+        "message": "Way above my pay grade."
+    },
+    {
+        "message": "Mine too. Let's stick to simple tech."
+    },
+    {
+        "message": "Like rockets. Big fire goes up."
+    },
+    {
+        "message": "Big fire goes up. Rocket science in a nutshell."
+    },
+    {
+        "message": "It is amazing how crude it still is. Controlled explosions."
+    },
+    {
+        "message": "But we are getting really good at landing them now."
+    },
+    {
+        "message": "That dual booster landing was cinematic perfection."
+    },
+    {
+        "message": "It looked like CGI. I couldn't believe it was real."
+    },
+    {
+        "message": "Reusable rockets changed the economics completely."
+    },
+    {
+        "message": "Launch costs dropped by what, 90%?"
+    },
+    {
+        "message": "Something huge like that. It opens up space for business."
+    },
+    {
+        "message": "Not just governments anymore. Startups putting up satellites."
+    },
+    {
+        "message": "Starlink. Thousands of them."
+    },
+    {
+        "message": "Astronomers are not happy about the light pollution."
+    },
+    {
+        "message": "I've seen the trains of satellites. It is weirdly eerie."
+    },
+    {
+        "message": "But internet anywhere on Earth? That's a game changer."
+    },
+    {
+        "message": "For rural areas, definitely. Or ships and planes."
+    },
+    {
+        "message": "The connectivity gap is closing."
+    },
+    {
+        "message": "But what about debris? The Kessler Syndrome."
+    },
+    {
+        "message": "Too many junk pieces, creating a chain reaction of collisions."
+    },
+    {
+        "message": "We could trap ourselves on Earth under a shell of trash."
+    },
+    {
+        "message": "There are startups working on space cleanup."
+    },
+    {
+        "message": "Nets, harpoons, lasers. Space janitors."
+    },
+    {
+        "message": "A noble profession for the 22nd century."
+    },
+    {
+        "message": "So, Mars. Are we really going?"
+    },
+    {
+        "message": "Musk says soon. NASA says 2030s or 40s."
+    },
+    {
+        "message": "The trip is the easy part. Surviving there is the nightmare."
+    },
+    {
+        "message": "Radiation, low gravity, toxic soil."
+    },
+    {
+        "message": "And the psychological toll. Locked in a tin can for months."
+    },
+    {
+        "message": "You'd need a very specific personality type."
+    },
+    {
+        "message": "Not claustrophobic, that's for sure."
+    },
+    {
+        "message": "And okay with never coming back."
+    },
+    {
+        "message": "A one-way ticket to a red desert."
+    },
+    {
+        "message": "Sounds romantic until you run out of potatoes."
+    },
+    {
+        "message": "The Martian was a great manual for survival."
+    },
+    {
+        "message": "Botany will be a superpower."
+    },
+    {
+        "message": "We need to terraform it to make it truly livable."
+    },
+    {
+        "message": "That takes centuries. Melting the poles, thickening the atmosphere."
+    },
+    {
+        "message": "Maybe we can speed it up with nukes? That was one idea."
+    },
+    {
+        "message": "Nuking Mars. Humans are so subtle."
+    },
+    {
+        "message": "We love to blow things up to fix them."
+    },
+    {
+        "message": "What about the Moon? A base there makes more sense first."
+    },
+    {
+        "message": "The Artemis program. Gateway station."
+    },
+    {
+        "message": "It's closer. Three days away vs six months."
+    },
+    {
+        "message": "And we can practice living off-world."
+    },
+    {
+        "message": "Helium-3 mining? Fusion fuel?"
+    },
+    {
+        "message": "That's the economic incentive."
+    },
+    {
+        "message": "If fusion works, the Moon becomes a gold mine."
+    },
+    {
+        "message": "Space tourism is starting too. For the super rich."
+    },
+    {
+        "message": "Suborbital hops. Ten minutes of zero-G."
+    },
+    {
+        "message": "Would you go if you could afford it?"
+    },
+    {
+        "message": "In a heartbeat. To see the curvature of the Earth."
+    },
+    {
+        "message": "The Overview Effect. Astronauts say it changes you."
+    },
+    {
+        "message": "Seeing no borders, just a fragile blue marble."
+    },
+    {
+        "message": "We need more politicians to see that view."
+    },
+    {
+        "message": "Mandatory orbital retreat for all world leaders."
+    },
+    {
+        "message": "I'd vote for that policy."
+    },
+    {
+        "message": "But commercial space stations are coming. Orbital hotels."
+    },
+    {
+        "message": "Hilton in the sky."
+    },
+    {
+        "message": "Imagine the view from your room."
+    },
+    {
+        "message": "Checking in would be a hassle. The G-force training."
+    },
+    {
+        "message": "They'll smooth that out. Space elevators?"
+    },
+    {
+        "message": "Carbon nanotubes. We don't have the material strength yet."
+    },
+    {
+        "message": "But theoretically possible. A cable to orbit."
+    },
+    {
+        "message": "That would make getting to space as cheap as a train ticket."
+    },
+    {
+        "message": "Then we really become a space-faring civilization."
+    },
+    {
+        "message": "The expanse opens up. Asteroid mining."
+    },
+    {
+        "message": "The resources in the belt are infinite essentially."
+    },
+    {
+        "message": "No more scarcity on Earth."
+    },
+    {
+        "message": "If we can bring it back without crashing the economy."
+    },
+    {
+        "message": "Platinum becomes as cheap as aluminum."
+    },
+    {
+        "message": "It would disrupt everything."
+    },
+    {
+        "message": "But in a post-scarcity world, money changes meaning."
+    },
+    {
+        "message": "Star Trek economics."
+    },
+    {
+        "message": "We work to better ourselves, not for wealth."
+    },
+    {
+        "message": "That's the utopia."
+    },
+    {
+        "message": "We have a long way to go to get there."
+    },
+    {
+        "message": "We are still fighting over oil."
+    },
+    {
+        "message": "Speaking of oil, the transition is happening."
+    },
+    {
+        "message": "Energy tech is moving fast too."
+    },
+    {
+        "message": "Solar is cheaper than coal now."
+    },
+    {
+        "message": "That was a tipping point no one predicted so soon."
+    },
+    {
+        "message": "Exponential curves again."
+    },
+    {
+        "message": "Batteries are the missing link."
+    },
+    {
+        "message": "Solid state batteries? Are they here yet?"
+    },
+    {
+        "message": "Toyota says soon. Always 'soon'."
+    },
+    {
+        "message": "If we get 1000 miles range on an EV, gas is dead."
+    },
+    {
+        "message": "Charging time matters more than range I think."
+    },
+    {
+        "message": "If I can charge in 5 minutes, I don't care about range."
+    },
+    {
+        "message": "Like filling a tank. That's the goal."
+    },
+    {
+        "message": "The grid needs an upgrade to handle everyone charging."
+    },
+    {
+        "message": "Smart grids. Balancing load with AI."
+    },
+    {
+        "message": "V2G. Vehicle to Grid. Your car powers your house."
+    },
+    {
+        "message": "During a blackout, your truck keeps the lights on."
+    },
+    {
+        "message": "Ford F-150 Lightning can do that already."
+    },
+    {
+        "message": "It's a giant rolling power bank."
+    },
+    {
+        "message": "The decentralization of energy."
+    },
+    {
+        "message": "No more massive power plants? Just millions of panels and cars?"
+    },
+    {
+        "message": "Maybe. A distributed web of energy."
+    },
+    {
+        "message": "Resilient. Harder to knock out."
+    },
+    {
+        "message": "Unless a solar flare hits."
+    },
+    {
+        "message": "Carrington Event. We would be toast."
+    },
+    {
+        "message": "Back to the Stone Age in a second."
+    },
+    {
+        "message": "We should shield our transformers."
+    },
+    {
+        "message": "Infrastructure investment is not sexy, but vital."
+    },
+    {
+        "message": "Infrastructure is the backbone of civilization."
+    },
+    {
+        "message": "And ours is crumbling while we look at Mars."
+    },
+    {
+        "message": "We need to fix the planet we're on first."
+    },
+    {
+        "message": "Climate tech is booming though."
+    },
+    {
+        "message": "Carbon capture. Sucking CO2 out of the air."
+    },
+    {
+        "message": "Direct Air Capture plants are coming online."
+    },
+    {
+        "message": "But the scale needed is massive."
+    },
+    {
+        "message": "We need to remove gigatons. Currently we do kilotons."
+    },
+    {
+        "message": "It's a start. The cost per ton is dropping."
+    },
+    {
+        "message": "Who pays for it? That's the issue."
+    },
+    {
+        "message": "Carbon credits? Governments?"
+    },
+    {
+        "message": "If you pollute, you pay to clean. Polluter pays principle."
+    },
+    {
+        "message": "Ideally. But companies just lobby against it."
+    },
+    {
+        "message": "Or greenwash their image."
+    },
+    {
+        "message": "\"We are net zero*\" (*by 2050 maybe)."
+    },
+    {
+        "message": "Accountability is hard with global supply chains."
+    },
+    {
+        "message": "Blockchain could track carbon footprints accurately."
+    },
+    {
+        "message": "Trace every product from mine to store."
+    },
+    {
+        "message": "That would empower consumers."
+    },
+    {
+        "message": "If I scan a QR code and see the carbon cost."
+    },
+    {
+        "message": "\"This burger cost 5kg of CO2\". Would you still eat it?"
+    },
+    {
+        "message": "Maybe less often. Awareness helps."
+    },
+    {
+        "message": "Lab-grown meat is the solution there."
+    },
+    {
+        "message": "Cultivated meat. No animals killed."
+    },
+    {
+        "message": "I tried a nugget. Tasted like chicken."
+    },
+    {
+        "message": "The texture is the hard part. Steak is difficult."
+    },
+    {
+        "message": "But ground meat is easy."
+    },
+    {
+        "message": "If it's cheaper than real beef, everyone will switch."
+    },
+    {
+        "message": "Price parity is the tipping point."
+    },
+    {
+        "message": "And water usage. Traditional farming uses so much water."
+    },
+    {
+        "message": "Vertical farming in cities?"
+    },
+    {
+        "message": "Hydroponics. Growing lettuce in skyscrapers."
+    },
+    {
+        "message": "Fresh veggies, zero transport miles."
+    },
+    {
+        "message": "It makes sense for leafy greens. Wheat is harder."
+    },
+    {
+        "message": "You can't feed the world on salad."
+    },
+    {
+        "message": "But you can free up land for rewilding."
+    },
+    {
+        "message": "Returning farmland to nature. Trees."
+    },
+    {
+        "message": "Nature is the best carbon capture tech we have."
+    },
+    {
+        "message": "Photosynthesis. Original tech."
+    },
+    {
+        "message": "We keep trying to reinvent the leaf."
+    },
+    {
+        "message": "Artificial leaves are a thing. Splitting water for hydrogen."
+    },
+    {
+        "message": "Hydrogen economy. Is it happening?"
+    },
+    {
+        "message": "Green hydrogen is promising for heavy industry."
+    },
+    {
+        "message": "Steel manufacturing, shipping."
+    },
+    {
+        "message": "Batteries are too heavy for cargo ships."
+    },
+    {
+        "message": "So ammonia or hydrogen fuel."
+    },
+    {
+        "message": "It's a puzzle with many pieces."
+    },
+    {
+        "message": "There is no silver bullet."
+    },
+    {
+        "message": "Just a lot of silver buckshot."
+    },
+    {
+        "message": "What about nuclear? Fission."
+    },
+    {
+        "message": "Small Modular Reactors (SMRs)."
+    },
+    {
+        "message": "Factory built, shipped to site. Safer."
+    },
+    {
+        "message": "Public perception is the hurdle. Chernobyl memories."
+    },
+    {
+        "message": "People are scared of the waste."
+    },
+    {
+        "message": "But coal kills more people every year from pollution."
+    },
+    {
+        "message": "Invisible deaths vs spectacular disasters."
+    },
+    {
+        "message": "We are bad at risk assessment."
+    },
+    {
+        "message": "Fusion is the dream. No meltdown risk."
+    },
+    {
+        "message": "The recent ignition breakthrough was cool."
+    },
+    {
+        "message": "Net energy gain! Finally."
+    },
+    {
+        "message": "But only for a fraction of a second."
+    },
+    {
+        "message": "Engineering a continuous burn is the next challenge."
+    },
+    {
+        "message": "Magnetic confinement vs inertial confinement."
+    },
+    {
+        "message": "Tokamaks vs lasers."
+    },
+    {
+        "message": "I'm betting on the magnets. ITER."
+    },
+    {
+        "message": "It's a massive international project. Slow."
+    },
+    {
+        "message": "Private fusion startups are moving faster."
+    },
+    {
+        "message": "Helion, Commonwealth Fusion."
+    },
+    {
+        "message": "If one of them cracks it, energy becomes free basically."
+    },
+    {
+        "message": "Desalination becomes cheap. Infinite water."
+    },
+    {
+        "message": "We could green the deserts."
+    },
+    {
+        "message": "Geoengineering."
+    },
+    {
+        "message": "That's a scary word. Playing god with the climate."
+    },
+    {
+        "message": "Spraying sulfur in the stratosphere to dim the sun."
+    },
+    {
+        "message": "Solar Radiation Management."
+    },
+    {
+        "message": "It works in theory. Volcanoes do it naturally."
+    },
+    {
+        "message": "But the side effects? Monsoons shifting?"
+    },
+    {
+        "message": "We don't know. Once you start, you can't stop."
+    },
+    {
+        "message": "Termination shock. If you stop, the heat comes back all at once."
+    },
+    {
+        "message": "It's a desperate measure. Plan B."
+    },
+    {
+        "message": "Let's hope Plan A (renewables) works."
+    },
+    {
+        "message": "Wind turbines are getting massive."
+    },
+    {
+        "message": "Offshore wind farms. Size of the Eiffel Tower."
+    },
+    {
+        "message": "Capturing the steady ocean winds."
+    },
+    {
+        "message": "Floating turbines for deep water."
+    },
+    {
+        "message": "Energy is the master key."
+    },
+    {
+        "message": "Solve energy, you solve water and food."
+    },
+    {
+        "message": "And poverty, mostly."
+    },
+    {
+        "message": "So the future looks bright? Literally?"
+    },
+    {
+        "message": "If we don't cook ourselves first."
+    },
+    {
+        "message": "Optimism is a survival strategy."
+    },
+    {
+        "message": "I'm an optimist. Technology finds a way."
+    },
+    {
+        "message": "Nature finds a way too. Usually to shake us off."
+    },
+    {
+        "message": "We are part of nature. Our tech is an extension of evolution."
+    },
+    {
+        "message": "That's a philosophical take."
+    },
+    {
+        "message": "Biology is tech. DNA is code."
+    },
+    {
+        "message": "DNA is absolutely code. Four letters: A, C, T, G."
+    },
+    {
+        "message": "And we are finally learning how to edit it."
+    },
+    {
+        "message": "CRISPR-Cas9. The molecular scissors."
+    },
+    {
+        "message": "It's cheap and precise. A teenager can do it in a garage."
+    },
+    {
+        "message": "That is the scary part. Biohackers."
+    },
+    {
+        "message": "Designing new bacteria at home."
+    },
+    {
+        "message": "But the medical potential is unmatched."
+    },
+    {
+        "message": "Curing sickle cell anemia. They just did that."
+    },
+    {
+        "message": "One treatment and you are cured for life."
+    },
+    {
+        "message": "It's a miracle for genetic diseases."
+    },
+    {
+        "message": "What about germline editing? Changing embryos."
+    },
+    {
+        "message": "Designer babies. Enhance intelligence? Height?"
+    },
+    {
+        "message": "Gattaca becomes a documentary."
+    },
+    {
+        "message": "Ethically, it's a minefield."
+    },
+    {
+        "message": "If rich people can buy better genes, inequality explodes."
+    },
+    {
+        "message": "Biological caste system."
+    },
+    {
+        "message": "We agreed not to do it. The scientific community has a moratorium."
+    },
+    {
+        "message": "But someone will break it. Remember the He Jiankui case?"
+    },
+    {
+        "message": "The CRISPR babies in China? Yeah."
+    },
+    {
+        "message": "Pandora's box is open."
+    },
+    {
+        "message": "We need to focus on therapy, not enhancement."
+    },
+    {
+        "message": "Where do you draw the line? Is 20/20 vision therapy or enhancement?"
+    },
+    {
+        "message": "Good question. Or extreme longevity."
+    },
+    {
+        "message": "Living to 150. Is that natural?"
+    },
+    {
+        "message": "Nothing we do is 'natural'. antibiotics aren't natural."
+    },
+    {
+        "message": "True. If I can live to 150 in good health, sign me up."
+    },
+    {
+        "message": "Healthspan vs Lifespan."
+    },
+    {
+        "message": "I don't want to be old and frail for 50 years."
+    },
+    {
+        "message": "Cellular senescence. clearing out zombie cells."
+    },
+    {
+        "message": "Senolytics. Drugs that kill old cells."
+    },
+    {
+        "message": "Metformin? Rapamycin?"
+    },
+    {
+        "message": "Biohackers are taking them now. Anti-aging protocols."
+    },
+    {
+        "message": "Bryan Johnson. The guy spending millions to be 18 again."
+    },
+    {
+        "message": "It's a bit obsessive, but he's gathering data."
+    },
+    {
+        "message": "Measuring every biomarker daily."
+    },
+    {
+        "message": "The quantified self. Wearables are getting better."
+    },
+    {
+        "message": "Apple Watch detects atrial fibrillation."
+    },
+    {
+        "message": "Continuous Glucose Monitors for non-diabetics."
+    },
+    {
+        "message": "Optimizing diet based on your blood sugar spikes."
+    },
+    {
+        "message": "Personalized medicine is the future."
+    },
+    {
+        "message": "One size fits all drugs are archaic."
+    },
+    {
+        "message": "We metabolize drugs differently based on genetics."
+    },
+    {
+        "message": "Pharmacogenomics. Prescribing based on your DNA."
+    },
+    {
+        "message": "Fewer side effects, better efficacy."
+    },
+    {
+        "message": "But then insurance companies want your DNA data."
+    },
+    {
+        "message": "\"Oh, you have the gene for Alzheimer's? Premium goes up.\""
+    },
+    {
+        "message": "GINA laws prevent that in the US, supposedly."
+    },
+    {
+        "message": "Supposedly. Data always leaks."
+    },
+    {
+        "message": "Privacy is the recurring nightmare."
+    },
+    {
+        "message": "Your DNA is the ultimate identifier. You can't change it."
+    },
+    {
+        "message": "Unless you use CRISPR!"
+    },
+    {
+        "message": "Hah! Full circle."
+    },
+    {
+        "message": "What about 3D printing organs?"
+    },
+    {
+        "message": "Bioprinting. Printing a liver from your own cells."
+    },
+    {
+        "message": "No rejection. No waiting list."
+    },
+    {
+        "message": "That would save thousands of lives."
+    },
+    {
+        "message": "They are printing skin and cartilage already."
+    },
+    {
+        "message": "Complex organs with blood vessels are harder."
+    },
+    {
+        "message": "Vascularization is the challenge."
+    },
+    {
+        "message": "But they are making progress."
+    },
+    {
+        "message": "Imagine printing a new heart when yours wears out."
+    },
+    {
+        "message": "Like replacing a car part."
+    },
+    {
+        "message": "We become Ship of Theseus."
+    },
+    {
+        "message": "If you replace every part, are you still you?"
+    },
+    {
+        "message": "As long as the brain stays."
+    },
+    {
+        "message": "Or we upload the brain."
+    },
+    {
+        "message": "Mind uploading. Digital immortality."
+    },
+    {
+        "message": "That's the final frontier."
+    },
+    {
+        "message": "Would it be you, or a copy of you?"
+    },
+    {
+        "message": "If the copy thinks it's me, does it matter?"
+    },
+    {
+        "message": "It matters to the original you that dies."
+    },
+    {
+        "message": "Existential dread kicking in."
+    },
+    {
+        "message": "Let's dial it back to reality."
+    },
+    {
+        "message": "Telemedicine. Seeing a doctor on Zoom."
+    },
+    {
+        "message": "Convenient. Especially for rural areas."
+    },
+    {
+        "message": "AI diagnostics. Reading X-rays."
+    },
+    {
+        "message": "AI is better than radiologists at spotting tumors now."
+    },
+    {
+        "message": "It doesn't get tired. It sees every pixel."
+    },
+    {
+        "message": "Doctors will become AI supervisors."
+    },
+    {
+        "message": "Human in the loop. For the bedside manner."
+    },
+    {
+        "message": "And the liability."
+    },
+    {
+        "message": "Who do you sue if the AI makes a mistake?"
+    },
+    {
+        "message": "The hospital? The developer? The algorithm?"
+    },
+    {
+        "message": "Legal frameworks are unprepared."
+    },
+    {
+        "message": "We are building the plane while flying it."
+    },
+    {
+        "message": "As always."
+    },
+    {
+        "message": "Mental health tech is growing too."
+    },
+    {
+        "message": "Therapy bots. Woebot."
+    },
+    {
+        "message": "People are sometimes more honest with a bot."
+    },
+    {
+        "message": "No judgment. You can say anything."
+    },
+    {
+        "message": "But can a bot really understand trauma?"
+    },
+    {
+        "message": "It can recognize patterns and offer CBT techniques."
+    },
+    {
+        "message": "Better than nothing for people who can't afford therapy."
+    },
+    {
+        "message": "Democratizing access to care."
+    },
+    {
+        "message": "That's the promise of tech."
+    },
+    {
+        "message": "But the digital divide remains."
+    },
+    {
+        "message": "Rich get AI doctors, poor get... nothing?"
+    },
+    {
+        "message": "Or poor get bots, rich get humans."
+    },
+    {
+        "message": "Human interaction becomes a luxury."
+    },
+    {
+        "message": "It already is in some services."
+    },
+    {
+        "message": "Customer service. Press 0 for a human."
+    },
+    {
+        "message": "I hate those menus."
+    },
+    {
+        "message": "Speaking of human interaction, let's talk about the Metaverse."
+    },
+    {
+        "message": "Is it dead? Zuckerberg spent billions."
+    },
+    {
+        "message": "The hype died, but the build-out continues."
+    },
+    {
+        "message": "Roblox and Fortnite are the real metaverses right now."
+    },
+    {
+        "message": "Kids hang out there. It's their mall."
+    },
+    {
+        "message": "They buy skins instead of clothes."
+    },
+    {
+        "message": "Digital fashion is a huge market."
+    },
+    {
+        "message": "Paying real money for a virtual Gucci bag."
+    },
+    {
+        "message": "Status signaling works in any reality."
+    },
+    {
+        "message": "NFTs tried to capitalize on that."
+    },
+    {
+        "message": "The bubble burst, but the tech has uses."
+    },
+    {
+        "message": "Proof of ownership for digital assets."
+    },
+    {
+        "message": "If I buy a sword in one game, can I take it to another?"
+    },
+    {
+        "message": "Interoperability. That's the hard part."
+    },
+    {
+        "message": "Why would Fortnite let you bring a Call of Duty gun?"
+    },
+    {
+        "message": "They wouldn't. Walled gardens."
+    },
+    {
+        "message": "So a true open Metaverse is unlikely."
+    },
+    {
+        "message": "Unless it's built on open protocols like the web."
+    },
+    {
+        "message": "WebVR. Access it through a browser."
+    },
+    {
+        "message": "Spatial computing. Apple's term."
+    },
+    {
+        "message": "Overlaying digital info on the real world."
+    },
+    {
+        "message": "Pokemon Go was the first mass AR hit."
+    },
+    {
+        "message": "People running into traffic to catch a Pikachu."
+    },
+    {
+        "message": "We need better safety features."
+    },
+    {
+        "message": "Imagine AR navigation. Arrows on the street."
+    },
+    {
+        "message": "Google Maps Live View does that."
+    },
+    {
+        "message": "It's helpful when you exit a subway station."
+    },
+    {
+        "message": "No more spinning around looking for North."
+    },
+    {
+        "message": "What about AR for work? Mechanics?"
+    },
+    {
+        "message": "Seeing the repair manual overlaid on the engine."
+    },
+    {
+        "message": "Or surgeons seeing the tumor inside the patient."
+    },
+    {
+        "message": "X-ray vision effectively."
+    },
+    {
+        "message": "That is where the utility is."
+    },
+    {
+        "message": "Gaming is fun, but enterprise is where the money is."
+    },
+    {
+        "message": "Virtual meetings. Holoportation."
+    },
+    {
+        "message": "Star Wars holograms?"
+    },
+    {
+        "message": "Microsoft Mesh. You appear as a 3D avatar."
+    },
+    {
+        "message": "Better than staring at a grid of faces on Zoom."
+    },
+    {
+        "message": "Is it? Avatars can be uncanny."
+    },
+    {
+        "message": "Legless torsos floating in a virtual room."
+    },
+    {
+        "message": "They are adding legs now!"
+    },
+    {
+        "message": "Groundbreaking innovation. Legs."
+    },
+    {
+        "message": "It's the little things."
+    },
+    {
+        "message": "But does it replace the handshake?"
+    },
+    {
+        "message": "The vibe of being in a room together."
+    },
+    {
+        "message": "Pheromones, micro-expressions. We miss those."
+    },
+    {
+        "message": "Zoom fatigue is real because our brains work harder."
+    },
+    {
+        "message": "Trying to read non-verbal cues that aren't there."
+    },
+    {
+        "message": "Maybe hyper-realistic avatars will fix that."
+    },
+    {
+        "message": "Deepfake avatars of ourselves."
+    },
+    {
+        "message": "Driven by face tracking."
+    },
+    {
+        "message": "So I can be in pajamas but look like I'm in a suit."
+    },
+    {
+        "message": "The ultimate work from home hack."
+    },
+    {
+        "message": "But then trust erodes. Is that really you?"
+    },
+    {
+        "message": "Authentication will be key."
+    },
+    {
+        "message": "Cryptographic signing of your video feed."
+    },
+    {
+        "message": "Verifying source content."
+    },
+    {
+        "message": "The content authenticity initiative."
+    },
+    {
+        "message": "Adobe and others are pushing for it."
+    },
+    {
+        "message": "Watermarking AI content."
+    },
+    {
+        "message": "It's necessary. The lines are blurring."
+    },
+    {
+        "message": "Deepfakes of politicians causing chaos."
+    },
+    {
+        "message": "Disinformation is the biggest threat to democracy."
+    },
+    {
+        "message": "If you can't believe your eyes, what is truth?"
+    },
+    {
+        "message": "We retreat to tribalism. Trust only our circle."
+    },
+    {
+        "message": "Echo chambers get reinforced."
+    },
+    {
+        "message": "Algorithms feed us what we want to hear."
+    },
+    {
+        "message": "Engagement optimization. Rage bait."
+    },
+    {
+        "message": "It's toxic for society."
+    },
+    {
+        "message": "Social media regulation? Breaking up Big Tech?"
+    },
+    {
+        "message": "Europe is trying with the DSA and DMA."
+    },
+    {
+        "message": "Digital Services Act. Making platforms liable."
+    },
+    {
+        "message": "US is lagging behind."
+    },
+    {
+        "message": "Free speech arguments complicate it."
+    },
+    {
+        "message": "But is an algorithm protected speech?"
+    },
+    {
+        "message": "Code is speech? That was the old crypto ruling."
+    },
+    {
+        "message": "This is different. It's amplification."
+    },
+    {
+        "message": "Freedom of speech is not freedom of reach."
+    },
+    {
+        "message": "Catchy slogan."
+    },
+    {
+        "message": "But accurate. You can say it, but the algo doesn't have to boost it."
+    },
+    {
+        "message": "Who controls the algo? The billionaires."
+    },
+    {
+        "message": "Or the AI black box."
+    },
+    {
+        "message": "We are back to the black box."
+    },
+    {
+        "message": "It's the core problem of our time."
+    },
+    {
+        "message": "Understanding the machines we built."
+    },
+    {
+        "message": "They are becoming alien to us."
+    },
+    {
+        "message": "We summoned the demon, as Musk said."
+    },
+    {
+        "message": "Now we have to train it to be nice."
+    },
+    {
+        "message": "Alignment problem. Aligning AI goals with human values."
+    },
+    {
+        "message": "Paperclip maximizer. Destroy the world to make paperclips."
+    },
+    {
+        "message": "Because we forgot to tell it we value life."
+    },
+    {
+        "message": "Literal genie wishes. You get exactly what you asked for."
+    },
+    {
+        "message": "And it ruins you."
+    },
+    {
+        "message": "We need to be better at asking."
+    },
+    {
+        "message": "Prompt engineering is a life skill now."
+    },
+    {
+        "message": "Talking to the machine."
+    },
+    {
+        "message": "The new literacy."
+    },
+    {
+        "message": "Coding is fading, English is the new code."
+    },
+    {
+        "message": "Natural language programming."
+    },
+    {
+        "message": "Natural language is the interface, but who owns the platform?"
+    },
+    {
+        "message": "Centralization vs Decentralization. The eternal cycle."
+    },
+    {
+        "message": "Web 1.0 was decentralized. Web 2.0 centralized it."
+    },
+    {
+        "message": "Facebook, Google, Amazon. The walled gardens."
+    },
+    {
+        "message": "Web3 wants to break them down."
+    },
+    {
+        "message": "But the user experience of Web3 is terrible."
+    },
+    {
+        "message": "Managing private keys is stressful."
+    },
+    {
+        "message": "If you lose your seed phrase, you lose your money."
+    },
+    {
+        "message": "Grandma is not going to do that."
+    },
+    {
+        "message": "We need abstraction layers. Wallets that feel like banks."
+    },
+    {
+        "message": "But then you re-introduce trust. Custodial wallets."
+    },
+    {
+        "message": "Coinbase holds your keys. You are back to centralization."
+    },
+    {
+        "message": "It's a trade-off. Convenience for control."
+    },
+    {
+        "message": "Bitcoin is the only truly decentralized thing."
+    },
+    {
+        "message": "Satoshi disappeared. That was the feature."
+    },
+    {
+        "message": "No leader to arrest or subpoena."
+    },
+    {
+        "message": "Ethereum has a foundation. Vitalik is a public figure."
+    },
+    {
+        "message": "But the code is open source. The network runs itself."
+    },
+    {
+        "message": "Smart contracts could replace lawyers."
+    },
+    {
+        "message": "Escrow, wills, insurance."
+    },
+    {
+        "message": "Programmatic money."
+    },
+    {
+        "message": "DeFi. Decentralized Finance."
+    },
+    {
+        "message": "Lending and borrowing without a bank."
+    },
+    {
+        "message": "Yield farming was a craze."
+    },
+    {
+        "message": "Ponzi schemes mostly."
+    },
+    {
+        "message": "High risk, high reward. Wild West."
+    },
+    {
+        "message": "Regulators are coming down hard now."
+    },
+    {
+        "message": "SEC, Gary Gensler. Classifying tokens as securities."
+    },
+    {
+        "message": "It legitimizes the industry in a way."
+    },
+    {
+        "message": "Or stifles it. Innovation moving offshore."
+    },
+    {
+        "message": "Dubai and Singapore are welcoming crypto."
+    },
+    {
+        "message": "Regulatory arbitrage."
+    },
+    {
+        "message": "But the underlying tech, the blockchain, is here to stay."
+    },
+    {
+        "message": "Supply chain tracking. Maersk uses it."
+    },
+    {
+        "message": "Verifying luxury goods. Is this bag real?"
+    },
+    {
+        "message": "Tokenizing real estate. Fractional ownership."
+    },
+    {
+        "message": "Owning 1% of a building in New York."
+    },
+    {
+        "message": "Liquid real estate. Sell your share instantly."
+    },
+    {
+        "message": "That democratizes investing."
+    },
+    {
+        "message": "Previously only accredited investors could do that."
+    },
+    {
+        "message": "The barriers are falling."
+    },
+    {
+        "message": "What about CBDCs? Central Bank Digital Currencies."
+    },
+    {
+        "message": "Digital Dollar, Digital Euro."
+    },
+    {
+        "message": "That is the opposite of crypto. Ultimate surveillance."
+    },
+    {
+        "message": " programmable money from the government."
+    },
+    {
+        "message": "They could set an expiration date on your money."
+    },
+    {
+        "message": "\"Spend this stimulus check by Friday or it vanishes.\""
+    },
+    {
+        "message": "Or block you from buying certain things."
+    },
+    {
+        "message": "\"You bought too much junk food this month.\""
+    },
+    {
+        "message": "China's digital yuan is already doing this."
+    },
+    {
+        "message": "Social credit score integration."
+    },
+    {
+        "message": "Black Mirror episode 'Nosedive'."
+    },
+    {
+        "message": "It's terrifyingly possible."
+    },
+    {
+        "message": "Cash is the last bastion of privacy."
+    },
+    {
+        "message": "And cash is disappearing."
+    },
+    {
+        "message": "Stores going cashless."
+    },
+    {
+        "message": "Sweden is basically cashless."
+    },
+    {
+        "message": "We need a digital cash. Anonymous digital currency."
+    },
+    {
+        "message": "Monero? Zcash?"
+    },
+    {
+        "message": "Privacy coins. Governments hate them."
+    },
+    {
+        "message": "They facilitate crime, they say."
+    },
+    {
+        "message": "They also facilitate privacy for journalists and activists."
+    },
+    {
+        "message": "Privacy is not a crime."
+    },
+    {
+        "message": "Arguments from the crypto wars of the 90s."
+    },
+    {
+        "message": "PGP encryption."
+    },
+    {
+        "message": "We won that war. Encryption is standard now."
+    },
+    {
+        "message": "But they want backdoors. 'For the children'."
+    },
+    {
+        "message": "Encryption with a backdoor is not encryption."
+    },
+    {
+        "message": "Math doesn't work that way."
+    },
+    {
+        "message": "If the FBI has a key, hackers will find it."
+    },
+    {
+        "message": "We have to hold the line on end-to-end encryption."
+    },
+    {
+        "message": "Signal, WhatsApp. They are under pressure."
+    },
+    {
+        "message": "UK's Online Safety Bill."
+    },
+    {
+        "message": "Threatening to ban them if they don't scan messages."
+    },
+    {
+        "message": "They threatened to leave the UK market."
+    },
+    {
+        "message": "Good for them. Call the bluff."
+    },
+    {
+        "message": "Tech companies have more power than nations sometimes."
+    },
+    {
+        "message": "Apple's market cap is bigger than the GDP of most countries."
+    },
+    {
+        "message": "Techno-feudalism."
+    },
+    {
+        "message": "We are serfs on their digital land."
+    },
+    {
+        "message": "We farm data for them."
+    },
+    {
+        "message": "And they sell the harvest."
+    },
+    {
+        "message": "We need a data union."
+    },
+    {
+        "message": "Collective bargaining for our data rights."
+    },
+    {
+        "message": "Get paid for your data."
+    },
+    {
+        "message": "Micro-payments for every ad you watch."
+    },
+    {
+        "message": "Brave browser does that with BAT tokens."
+    },
+    {
+        "message": "It's a start. The model is shifting."
+    },
+    {
+        "message": "Ad-supported web is broken."
+    },
+    {
+        "message": "Clickbait and surveillance ads."
+    },
+    {
+        "message": "Subscription models are rising."
+    },
+    {
+        "message": "Substack, Patreon. Direct support."
+    },
+    {
+        "message": "Creator economy. 1000 true fans."
+    },
+    {
+        "message": "That's a healthier dynamic."
+    },
+    {
+        "message": "But not everyone can afford 50 subscriptions."
+    },
+    {
+        "message": "Subscription fatigue."
+    },
+    {
+        "message": "We need bundles. Cable TV but for newsletters."
+    },
+    {
+        "message": "Everything is unbundled then rebundled."
+    },
+    {
+        "message": "The circle of business life."
+    },
+    {
+        "message": "History rhymes."
+    },
+    {
+        "message": "Speaking of circles, let's talk about smart cities."
+    },
+    {
+        "message": "The 15-minute city concept."
+    },
+    {
+        "message": "Everything you need within a 15-minute walk or bike ride."
+    },
+    {
+        "message": "It sounds idyllic. Why the conspiracy theories?"
+    },
+    {
+        "message": "People think it means 'you can't leave your zone'."
+    },
+    {
+        "message": "Lockdown trauma."
+    },
+    {
+        "message": "But it's just good urban planning."
+    },
+    {
+        "message": "Less cars, more walkable streets."
+    },
+    {
+        "message": "Barcelona's Superblocks."
+    },
+    {
+        "message": "Closing streets to traffic, making parks."
+    },
+    {
+        "message": "It lowers pollution and noise."
+    },
+    {
+        "message": "Cities are for people, not cars."
+    },
+    {
+        "message": "But we built them for cars for 70 years."
+    },
+    {
+        "message": "Unwinding that mistake takes time."
+    },
+    {
+        "message": "Autonomous taxis might help."
+    },
+    {
+        "message": "Robotaxis. Waymo is expanding."
+    },
+    {
+        "message": "If you don't need to park, you reclaim space."
+    },
+    {
+        "message": "Parking lots are huge wastes of real estate."
+    },
+    {
+        "message": "They could be housing or parks."
+    },
+    {
+        "message": "And traffic flow. AI can optimize lights."
+    },
+    {
+        "message": "No more waiting at a red light when no one is coming."
+    },
+    {
+        "message": "V2X communication. Cars talking to the city."
+    },
+    {
+        "message": "The car tells the light 'I'm coming, turn green'."
+    },
+    {
+        "message": "Ambulances getting green waves."
+    },
+    {
+        "message": "That saves lives."
+    },
+    {
+        "message": "Drones for delivery."
+    },
+    {
+        "message": "Amazon Prime Air."
+    },
+    {
+        "message": "The sky buzzing with drones?"
+    },
+    {
+        "message": "Noise pollution might be the new problem."
+    },
+    {
+        "message": "They need to be silent. Whispering drones."
+    },
+    {
+        "message": "Delivering medicine to remote areas."
+    },
+    {
+        "message": "Zipline does that in Rwanda. Blood delivery."
+    },
+    {
+        "message": "It's working brilliantly."
+    },
+    {
+        "message": "Leapfrogging infrastructure. No roads needed."
+    },
+    {
+        "message": "Underground logistics? Tunnels?"
+    },
+    {
+        "message": "The Boring Company."
+    },
+    {
+        "message": "Musk's Loop. Teslas in tunnels."
+    },
+    {
+        "message": "It's just a smaller subway with cars."
+    },
+    {
+        "message": "Not very efficient yet."
+    },
+    {
+        "message": "But vacuum trains? Hyperloop."
+    },
+    {
+        "message": "700 mph in a tube."
+    },
+    {
+        "message": "SF to LA in 30 minutes."
+    },
+    {
+        "message": "Engineering nightmare. Keeping a vacuum over hundreds of miles."
+    },
+    {
+        "message": "Expansion joints, earthquakes."
+    },
+    {
+        "message": "Maglev is proven though. Japan has it."
+    },
+    {
+        "message": "China has high speed rail everywhere."
+    },
+    {
+        "message": "US is so behind on trains."
+    },
+    {
+        "message": "Lobbying by auto and oil industries historically."
+    },
+    {
+        "message": "We love our freedom cars."
+    },
+    {
+        "message": "But sitting in traffic isn't freedom."
+    },
+    {
+        "message": "It's a cage."
+    },
+    {
+        "message": "Smart homes are part of the smart city."
+    },
+    {
+        "message": "Everything connected. IoT."
+    },
+    {
+        "message": "My fridge ordering milk."
+    },
+    {
+        "message": "Do we really need that?"
+    },
+    {
+        "message": "Convenience. But also vulnerability."
+    },
+    {
+        "message": "Hackers freezing your smart thermostat."
+    },
+    {
+        "message": "Ransomware for your house. 'Pay us or freeze'."
+    },
+    {
+        "message": "Security standards for IoT are garbage."
+    },
+    {
+        "message": "Cheap chips, default passwords."
+    },
+    {
+        "message": "Mirai botnet used toasters to attack the web."
+    },
+    {
+        "message": "Weaponized toasters."
+    },
+    {
+        "message": "We need a 'UL rating' for cyber security."
+    },
+    {
+        "message": "Cyber UL. Mandatory labeling."
+    },
+    {
+        "message": "\"This device gets updates for 5 years.\""
+    },
+    {
+        "message": "Planned obsolescence in software is a problem."
+    },
+    {
+        "message": "Sonos bricking old speakers."
+    },
+    {
+        "message": "You don't own the hardware anymore."
+    },
+    {
+        "message": "You license the software that runs it."
+    },
+    {
+        "message": "If the server goes down, your device is a paperweight."
+    },
+    {
+        "message": "Right to Repair includes software too."
+    },
+    {
+        "message": "Unlock the bootloader if support ends."
+    },
+    {
+        "message": "Let the community maintain it."
+    },
+    {
+        "message": "Open source firmware."
+    },
+    {
+        "message": "The maker movement is strong."
+    },
+    {
+        "message": "3D printing replacement parts."
+    },
+    {
+        "message": "Local manufacturing."
+    },
+    {
+        "message": "Instead of shipping from China, print it at the corner store."
+    },
+    {
+        "message": "Distributed manufacturing."
+    },
+    {
+        "message": "Reduces shipping emissions and lead times."
+    },
+    {
+        "message": "Just-in-time everything."
+    },
+    {
+        "message": "But fragile. We saw that with the chip shortage."
+    },
+    {
+        "message": "Global supply chains are efficient but brittle."
+    },
+    {
+        "message": "We need resilience. Redundancy."
+    },
+    {
+        "message": "Stockpiling strategic resources."
+    },
+    {
+        "message": "Chips are the new oil."
+    },
+    {
+        "message": "The CHIPS Act. Building fabs in the US."
+    },
+    {
+        "message": "Intel in Ohio. TSMC in Arizona."
+    },
+    {
+        "message": "National security issue."
+    },
+    {
+        "message": "If Taiwan is blockaded, the world stops."
+    },
+    {
+        "message": "So we are deglobalizing a bit."
+    },
+    {
+        "message": "Reshoring. Friend-shoring."
+    },
+    {
+        "message": "Trading with allies only."
+    },
+    {
+        "message": "Splinternet. A Western internet and an Eastern internet."
+    },
+    {
+        "message": "The Great Firewall is already there."
+    },
+    {
+        "message": "Digital Iron Curtain."
+    },
+    {
+        "message": "Sad for the global village idea."
+    },
+    {
+        "message": "The village got too big and started fighting."
+    },
+    {
+        "message": "Maybe we function better in smaller tribes."
+    },
+    {
+        "message": "Dunbar's number. 150 people."
+    },
+    {
+        "message": "We can't empathize with billions."
+    },
+    {
+        "message": "Our brains aren't wired for it."
+    },
+    {
+        "message": "Social media forces us to care about everything everywhere."
+    },
+    {
+        "message": "It's exhausting. Compassion fatigue."
+    },
+    {
+        "message": "Compassion fatigue is real. We numb out."
+    },
+    {
+        "message": "So what is the solution? Turn it off?"
+    },
+    {
+        "message": "Balance. Digital minimalism."
+    },
+    {
+        "message": "Curating your feed. Intentionality."
+    },
+    {
+        "message": "Don't let the algorithm choose for you."
+    },
+    {
+        "message": "Agency. We need to reclaim our agency."
+    },
+    {
+        "message": "Tech should be a tool, not a master."
+    },
+    {
+        "message": "Like a bicycle for the mind. Steve Jobs said that."
+    },
+    {
+        "message": "Now it feels like an assembly line for the mind."
+    },
+    {
+        "message": "We can take the handlebars back."
+    },
+    {
+        "message": "Education is key. Media literacy."
+    },
+    {
+        "message": "Teaching kids how to spot fake news."
+    },
+    {
+        "message": "And how to code. Or at least understand systems."
+    },
+    {
+        "message": "Systems thinking."
+    },
+    {
+        "message": "Understanding second-order effects."
+    },
+    {
+        "message": "\"If I do this, what happens next? And then what?\""
+    },
+    {
+        "message": "We are bad at long-term thinking."
+    },
+    {
+        "message": "Quarterly earnings focus."
+    },
+    {
+        "message": "Election cycle focus."
+    },
+    {
+        "message": "The Long Now Foundation. Thinking in 10,000 year spans."
+    },
+    {
+        "message": "Building a clock that ticks once a year."
+    },
+    {
+        "message": "To remind us of the deep future."
+    },
+    {
+        "message": "We are the ancestors of that future."
+    },
+    {
+        "message": "What legacy are we leaving?"
+    },
+    {
+        "message": "A plastic layer in the geologic record?"
+    },
+    {
+        "message": "Or a leap to the stars?"
+    },
+    {
+        "message": "Hopefully the latter. Or a sustainable Eden."
+    },
+    {
+        "message": "Solarpunk. High tech, high nature."
+    },
+    {
+        "message": "Green cities, fusion power, abundance."
+    },
+    {
+        "message": "That is a vision worth fighting for."
+    },
+    {
+        "message": "It requires cooperation."
+    },
+    {
+        "message": "Can we cooperate on a planetary scale?"
+    },
+    {
+        "message": "We did for the ozone layer. CFC ban."
+    },
+    {
+        "message": "That was a win. We fixed the hole."
+    },
+    {
+        "message": "We can do it again for carbon."
+    },
+    {
+        "message": "I have hope. Gen Z is fired up."
+    },
+    {
+        "message": "They are inheriting the mess, so they are motivated."
+    },
+    {
+        "message": "And they are digital natives. They understand the tools."
+    },
+    {
+        "message": "They will invent things we can't imagine."
+    },
+    {
+        "message": "The singularity is near."
+    },
+    {
+        "message": "Kurzweil's prediction. 2045."
+    },
+    {
+        "message": "Merging with machines."
+    },
+    {
+        "message": "Maybe we already have. Look at us."
+    },
+    {
+        "message": "Phones in hand, earbuds in."
+    },
+    {
+        "message": "We are cyborgs in denial."
+    },
+    {
+        "message": "Just low-bandwidth cyborgs."
+    },
+    {
+        "message": "Increasing the bandwidth is the next step."
+    },
+    {
+        "message": "Neural lace. Telepathy."
+    },
+    {
+        "message": "Would you lose your individuality?"
+    },
+    {
+        "message": "The Hive Mind. The Borg."
+    },
+    {
+        "message": "Resistance is futile."
+    },
+    {
+        "message": "Or maybe it's a super-consciousness. Empathy for all."
+    },
+    {
+        "message": "If I can feel your pain, I won't hurt you."
+    },
+    {
+        "message": "Radical empathy through tech."
+    },
+    {
+        "message": "That could end war."
+    },
+    {
+        "message": "Or drive us all insane."
+    },
+    {
+        "message": "High stakes."
+    },
+    {
+        "message": "The highest."
+    },
+    {
+        "message": "But hey, the coffee is still good."
+    },
+    {
+        "message": "Small pleasures. Analog pleasures."
+    },
+    {
+        "message": "The smell of rain. Petrichor."
+    },
+    {
+        "message": "A hug."
+    },
+    {
+        "message": "Tech can't replicate a hug yet."
+    },
+    {
+        "message": "Haptic suits try, but it's not the same."
+    },
+    {
+        "message": "The warmth of another human."
+    },
+    {
+        "message": "Oxytocin release."
+    },
+    {
+        "message": "We are biological animals first."
+    },
+    {
+        "message": "We shouldn't forget that."
+    },
+    {
+        "message": "Ground yourself in the physical."
+    },
+    {
+        "message": "Touch grass."
+    },
+    {
+        "message": "Literally."
+    },
+    {
+        "message": "I think I will go for a hike this weekend."
+    },
+    {
+        "message": "Disconnect to reconnect."
+    },
+    {
+        "message": "Leave the phone in the car."
+    },
+    {
+        "message": "Scary thought."
+    },
+    {
+        "message": "Do it. You'll survive."
+    },
+    {
+        "message": "I might actually enjoy it."
+    },
+    {
+        "message": "Look at the trees. They are the original technology."
+    },
+    {
+        "message": "Solar powered, self-replicating, carbon capture units."
+    },
+    {
+        "message": "And beautiful."
+    },
+    {
+        "message": "Beauty is data too."
+    },
+    {
+        "message": "The most important data."
+    },
+    {
+        "message": "Well, this was quite a session."
+    },
+    {
+        "message": "We solved the world's problems."
+    },
+    {
+        "message": "Or at least listed them."
+    },
+    {
+        "message": "Step one is admitting you have a problem."
+    },
+    {
+        "message": "Step two is building the future."
+    },
+    {
+        "message": "Let's get to work."
+    },
+    {
+        "message": "After one more coffee."
+    },
+    {
+        "message": "Deal."
+    },
+    {
+        "message": "To the future."
+    },
+    {
+        "message": "To the future. Cheers."
+    },
+    {
+        "message": "Wait, did you hear that?"
+    },
+    {
+        "message": "Hear what?"
+    },
+    {
+        "message": "Silence. No notifications for a whole minute."
+    },
+    {
+        "message": "A rare commodity."
+    },
+    {
+        "message": "Let's keep it that way for a bit."
+    }
+]

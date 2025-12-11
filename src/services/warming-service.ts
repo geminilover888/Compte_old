@@ -1,7 +1,8 @@
 import { FastifyInstance } from "fastify";
 import { sessions, links } from "../db/schema";
 import { eq, ne, and } from "drizzle-orm";
-import messages from "../data/messages.json";
+import * as fs from 'fs';
+import * as path from 'path';
 
 interface LinkConfig {
     interactionStrength: number;
@@ -19,16 +20,32 @@ export class WarmingService {
     }
 
     async onSessionConnected(sessionId: string) {
+        console.log(`[Warming] onSessionConnected triggered for ${sessionId}`);
         const currentSessionId = parseInt(sessionId);
 
-        // Find all other owned and active sessions
+        // Fetch current session to check ownership
+        const currentSession = await this.fastify.db.query.sessions.findFirst({
+            where: eq(sessions.id, currentSessionId)
+        });
+
+        // Only create warming links for system-owned sessions
+        if (!currentSession || !currentSession.isOwned) {
+            console.log(`[Warming] Session ${sessionId} is a user session (or not found). Skipping warming links.`);
+            return;
+        }
+
+        // Find all other ACTIVE sessions (potential peers) that are ALSO owned system sessions
+        // We do NOT filter by 'isConnected' here yet, because we want to ensure
+        // the Link record exists even if the peer is offline right now.
         const peerSessions = await this.fastify.db.query.sessions.findMany({
             where: and(
-                eq(sessions.isOwned, true),
+                ne(sessions.id, parseInt(sessionId)),
                 eq(sessions.isActive, true),
-                ne(sessions.id, currentSessionId),
-            ),
+                eq(sessions.isOwned, true)
+            )
         });
+
+        console.log(`[Warming] Found ${peerSessions.length} active peers for ${sessionId}`);
 
         for (const peer of peerSessions) {
             // 1. Handle Outgoing Link (Current -> Peer)
@@ -119,7 +136,7 @@ export class WarmingService {
             where: eq(links.id, linkId),
             with: {
                 targetSession: true,
-                sourceSession: true, // Need source session to check connection
+                sourceSession: true,
             },
         });
 
@@ -136,16 +153,13 @@ export class WarmingService {
             console.log(
                 `[Warming] Stopping link ${linkId}: One or both sessions disconnected or inactive.`,
             );
-            return; // Stop the loop
+            return;
         }
 
         const gConfig = await this.fastify.db.query.globalConfig.findFirst();
-        const minInterval = gConfig?.minMessageInterval || 1000; // Long delay min
-        const maxInterval = gConfig?.maxMessageInterval || 5000; // Long delay max
+        const minInterval = gConfig?.minMessageInterval || 1000;
+        const maxInterval = gConfig?.maxMessageInterval || 5000;
         const maxConsecutive = gConfig?.maxConsecutiveMessageCount || 5;
-
-        // Short delay for burst (typing simulation) - hardcoded or separate config?
-        // Let's assume typing takes 2-5 seconds
         const minTyping = 2000;
         const maxTyping = 5000;
 
@@ -159,34 +173,105 @@ export class WarmingService {
             console.log(`[Warming] Link ${linkId} starting new turn with ${burstSize} messages.`);
         }
 
-        const messageIndex = (config.nextMessageIndex || 0) % messages.length;
+        // --- CONTENT SELECTION LOGIC ---
+        const meta = link.sourceSession.metadata as any;
+        const lang = meta?.language === 'cn' ? 'cn' : 'en';
 
-        const messageText = messages[messageIndex].message;
+        const imgRatio = meta?.imageSendRatio || 0;
+        const vidRatio = meta?.videoSendRatio || 0;
+        const voiceRatio = meta?.voiceSendRatio || 0;
+        const roll = Math.random();
 
-        // Calculate typing duration
-        const wpm = link.sourceSession.metadata?.typeSpeedWPM || 50; // Default 50 WPM
-        const wordCount = messageText.split(/\s+/).length;
-        // Formula: (words / wpm) * 60 * 1000 = duration in ms
-        const typingDuration = Math.floor((wordCount / wpm) * 60 * 1000);
+        let contentType: 'text' | 'image' | 'video' | 'voice' = 'text';
+        if (roll < imgRatio) contentType = 'image';
+        else if (roll < imgRatio + vidRatio) contentType = 'video';
+        else if (roll < imgRatio + vidRatio + voiceRatio) contentType = 'voice';
 
-        console.log(`[Warming] Session ${link.sourceSessionId} typing to ${link.targetSessionId} for ${typingDuration}ms (${wordCount} words @ ${wpm} WPM)`);
+        let payload: any = null;
+        let typingDuration = 0;
+        let logContent = '';
 
         try {
-            // 1. Send Typing Presence
+            if (contentType === 'text') {
+                // Load Text Messages
+                const filename = lang === 'cn' ? 'messages_cn.json' : 'messages.json';
+                const filePath = path.join(process.cwd(), 'src', 'data', 'messages', filename);
+
+                // Note: In production, cache this!
+                let msgList = [];
+                try {
+                    const fileContent = fs.readFileSync(filePath, 'utf-8');
+                    msgList = JSON.parse(fileContent);
+                } catch (err) {
+                    console.error(`[Warming] Failed to load messages form ${filePath}: ${(err as any).message}`);
+                    msgList = [{ message: "Hello!" }];
+                }
+
+                const messageIndex = (config.nextMessageIndex || 0) % msgList.length;
+                const messageText = msgList[messageIndex].message;
+                payload = messageText; // String for text
+                logContent = `"${messageText.substring(0, 20)}..."`;
+
+                const wpm = meta?.typeSpeedWPM || 50;
+                const wordCount = messageText.split(/\s+/).length;
+                typingDuration = Math.floor((wordCount / wpm) * 60 * 1000);
+
+            } else {
+                // Media
+                const dirMap = {
+                    'image': 'images',
+                    'video': 'videos',
+                    'voice': 'voices'
+                };
+                const dirName = dirMap[contentType];
+                const dirPath = path.join(process.cwd(), 'src', 'data', dirName);
+
+                let fileBuffer: Buffer | null = null;
+                try {
+                    const files = fs.readdirSync(dirPath).filter(f => !f.startsWith('.')); // Simple filter
+                    if (files.length > 0) {
+                        const randomFile = files[Math.floor(Math.random() * files.length)];
+                        fileBuffer = fs.readFileSync(path.join(dirPath, randomFile));
+                        logContent = `[${contentType.toUpperCase()}: ${randomFile}]`;
+                    }
+                } catch (err) {
+                    console.warn(`[Warming] Failed to load media from ${dirPath}: ${(err as any).message}`);
+                }
+
+                if (fileBuffer) {
+                    if (contentType === 'image') payload = { image: fileBuffer };
+                    else if (contentType === 'video') payload = { video: fileBuffer };
+                    else if (contentType === 'voice') payload = { audio: fileBuffer, ptt: true };
+
+                    typingDuration = 3000 + Math.random() * 5000; // Fixed duration for "recording/uploading"
+                } else {
+                    // Fallback to text if media fails
+                    console.log(`[Warming] Fallback to text because no ${contentType} found.`);
+                    contentType = 'text';
+                    payload = "Hello!";
+                    logContent = "Fallback Text";
+                    typingDuration = 2000;
+                }
+            }
+
+            console.log(`[Warming] Session ${link.sourceSessionId} sending ${contentType} to ${link.targetSessionId} (typing ${typingDuration}ms)`);
+
+            // 1. Send Typing/Recording Presence
+            const presence = contentType === 'voice' ? 'recording' : 'composing';
             await this.fastify.baileys.sendPresenceUpdate(
                 link.sourceSessionId.toString(),
                 link.targetSession.phoneNumber,
-                'composing'
+                presence
             );
 
-            // 2. Wait for typing duration
+            // 2. Wait
             await new Promise(resolve => setTimeout(resolve, typingDuration));
 
             // 3. Send Message
             await this.fastify.baileys.sendMessage(
                 link.sourceSessionId.toString(),
                 link.targetSession.phoneNumber,
-                messageText,
+                payload,
             );
 
             // 4. Send Paused Presence
@@ -197,26 +282,92 @@ export class WarmingService {
             );
 
             console.log(
-                `[Warming] Session ${link.sourceSessionId} sent msg to ${link.targetSessionId} (${messagesRemaining} left in turn): "${messageText.substring(0, 20)}..."`,
+                `[Warming] Session ${link.sourceSessionId} sent to ${link.targetSessionId} (${messagesRemaining} left): ${logContent}`,
             );
+
         } catch (e) {
             console.error(`[Warming] Failed to send message for link ${linkId}:`, e);
         }
 
         // Update state
-        const nextIndex = messageIndex + 1;
+        let nextIndex = (config.nextMessageIndex || 0);
+        if (contentType === 'text') {
+            nextIndex++; // Only increment index for text messages to keep order
+        }
         messagesRemaining--;
 
-        let nextDelay = 0;
+        // Determine Base Delay
+        let minDelay = 0;
+        let maxDelay = 0;
+
         if (messagesRemaining > 0) {
-            // Continuation of burst -> Short Delay
-            nextDelay = this.calculateDelay(minTyping, maxTyping);
+            // Burst mode
+            minDelay = minTyping;
+            maxDelay = maxTyping;
         } else {
-            // End of burst -> Long Delay
-            nextDelay = this.calculateDelay(minInterval, maxInterval);
+            // Inter-burst mode
+            minDelay = minInterval;
+            maxDelay = maxInterval;
         }
 
-        const nextScheduled = new Date(Date.now() + nextDelay).toISOString();
+        let baseDelay = this.calculateDelay(minDelay, maxDelay);
+
+        // --- APPLY MULTIPLIERS ---
+        // 1. Interaction Strength (Config)
+        const interactionStrength = config.interactionStrength || 1.0;
+
+        // 2. Activity Distribution (Metadata)
+        let activityMultiplier = 1.0;
+
+        // Fetch session again to be sure of latest metadata
+        const session = await this.fastify.db.query.sessions.findFirst({
+            where: eq(sessions.id, link.sourceSessionId)
+        });
+        const sessionMeta = session?.metadata as any;
+        const distribution = sessionMeta?.activityDistribution as any[];
+
+        let nextScheduledTime: Date;
+
+        // Check if we are currently in a window to determine intensity
+        // We use 'Now + BaseDelay' as the target time to check intensity
+        const tentativeTime = new Date(Date.now() + baseDelay);
+
+        let logMsgDetails = "";
+
+        if (distribution && Array.isArray(distribution) && distribution.length > 0) {
+            const { inWindow, intensity, nextStart } = this.checkActivityWindow(tentativeTime, distribution);
+
+            if (inWindow) {
+                // We are in a valid window, use its intensity
+                activityMultiplier = intensity;
+                // Calculate Adjusted Delay
+                // Delay = Base / (Strength * Intensity)
+                // Guard against 0
+                const combinedMultiplier = interactionStrength * (activityMultiplier || 0.1);
+                const finalMultiplier = combinedMultiplier <= 0 ? 0.1 : combinedMultiplier;
+
+                const adjustedDelay = Math.floor(baseDelay / finalMultiplier);
+                nextScheduledTime = new Date(Date.now() + adjustedDelay);
+
+                logMsgDetails = `In Window (Intensity ${intensity}). Calc: ${baseDelay} / (${interactionStrength} * ${intensity}) = ${adjustedDelay}ms`;
+            } else {
+                // Not in window, schedule for next start
+                // No delay calculation needed, purely time scheduling
+                nextScheduledTime = nextStart;
+                logMsgDetails = `Outside Window. Sleeping until Start: ${nextStart.toISOString()}`;
+            }
+        } else {
+            // No distribution defined, use default multipliers
+            const finalMultiplier = interactionStrength <= 0 ? 1 : interactionStrength;
+            const adjustedDelay = Math.floor(baseDelay / finalMultiplier);
+            nextScheduledTime = new Date(Date.now() + adjustedDelay);
+            logMsgDetails = `No Activity Dist. Calc: ${baseDelay} / ${interactionStrength} = ${adjustedDelay}ms`;
+        }
+
+        const nextScheduled = nextScheduledTime.toISOString();
+        const diffSeconds = Math.round((nextScheduledTime.getTime() - Date.now()) / 1000);
+
+        console.log(`[Warming] Scheduled Link ${linkId}: ${logMsgDetails}. Next: ${nextScheduled} (in ${diffSeconds}s)`);
 
         await this.fastify.db
             .update(links)
@@ -226,12 +377,60 @@ export class WarmingService {
                     nextMessageIndex: nextIndex,
                     lastInteractionTime: new Date().toISOString(),
                     nextInteractionScheduled: nextScheduled,
-                    messagesRemainingInTurn: messagesRemaining
+                    messagesRemainingInTurn: messagesRemaining,
+                    interactionStrength: interactionStrength // Ensure preserved
                 },
             })
             .where(eq(links.id, linkId));
 
-        // Re-schedule
-        await this.scheduleWarmingMessage(linkId, nextDelay);
+        const delayUntilParams = nextScheduledTime.getTime() - Date.now();
+        // Ensure non-negative
+        const finalDelay = Math.max(0, delayUntilParams);
+
+        await this.scheduleWarmingMessage(linkId, finalDelay);
     }
+
+    private checkActivityWindow(date: Date, distribution: any[]): { inWindow: boolean, intensity: number, nextStart: Date } {
+        const parseTime = (t: string) => {
+            const [h, m] = t.split(':').map(Number);
+            return h * 60 + m;
+        };
+
+        const currentMinutes = date.getHours() * 60 + date.getMinutes();
+
+        // 1. Check if in window
+        for (const window of distribution) {
+            const start = parseTime(window.startTime);
+            const end = parseTime(window.endTime);
+            if (currentMinutes >= start && currentMinutes < end) {
+                return { inWindow: true, intensity: window.intensity || 1.0, nextStart: date };
+            }
+        }
+
+        // 2. Not in window -> Find Next Start
+        const sorted = [...distribution].sort((a, b) => parseTime(a.startTime) - parseTime(b.startTime));
+        let nextStartStr: string | null = null;
+        let daysToAdd = 0;
+
+        for (const window of sorted) {
+            if (parseTime(window.startTime) > currentMinutes) {
+                nextStartStr = window.startTime;
+                break;
+            }
+        }
+
+        if (!nextStartStr) {
+            nextStartStr = sorted[0].startTime;
+            daysToAdd = 1;
+        }
+
+        const [h, m] = nextStartStr!.split(':').map(Number);
+        const nextDate = new Date(date);
+        nextDate.setDate(nextDate.getDate() + daysToAdd);
+        nextDate.setHours(h, m, 0, 0);
+
+        return { inWindow: false, intensity: 1.0, nextStart: nextDate };
+    }
+
+
 }
