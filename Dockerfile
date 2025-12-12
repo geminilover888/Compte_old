@@ -22,17 +22,21 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/package-lock.json ./package-lock.json
 
-# Install only production dependencies
+# Install dependencies (including production dependencies which now has drizzle-kit)
 RUN npm ci --omit=dev
 
 # Copy drizzle artifact if needed
 COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 
+# Copy start script
+COPY start.sh ./start.sh
+RUN chmod +x ./start.sh
+
 ENV NODE_ENV=production
 ENV PORT=3000
 
 EXPOSE 3000
 
-# Start the application directly, binding to all interfaces
-CMD ["npx", "fastify", "start", "-a", "0.0.0.0", "-l", "info", "-P", "dist/app.js"]
+# Start the application using the script
+CMD ["./start.sh"]
