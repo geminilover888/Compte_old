@@ -1,5 +1,4 @@
 import { FastifyPluginAsync } from "fastify";
-import { globalConfig } from "../../../db/schema";
 
 /**
  * User-accessible endpoint for fetching global configuration.
