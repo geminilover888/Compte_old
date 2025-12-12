@@ -1,6 +1,6 @@
 
 import { FastifyPluginAsync } from "fastify";
-import { sessions } from "../../../db/schema";
+import { sessions, SessionMetadata } from "../../../db/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { generateSessionConfig } from "../../../utils/session-generator";
@@ -20,7 +20,12 @@ const UpdateUserSessionSchema = z.object({
         voiceSendRatio: z.number().min(0).max(1).optional(),
         reactionRatio: z.number().min(0).max(1).optional(),
         willSendSelf: z.boolean().optional(),
-        activityDistribution: z.array(z.any()).optional(),
+        archiveAllChat: z.boolean().optional(),
+        activityDistribution: z.array(z.object({
+            startTime: z.string(),
+            endTime: z.string(),
+            intensity: z.number()
+        })).optional(),
     }).optional(),
 });
 
@@ -75,7 +80,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 isConnected: false,
                 isOwned: false, // Critical: User sessions are NOT system owned
                 ownerId: user.id, // Assign owner
-                metadata: metadata as any,
+                metadata: metadata as SessionMetadata,
             }).returning();
 
             // 3. Handle Proxy
@@ -96,9 +101,9 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             }
 
             return newSession;
-        } catch (e: any) {
+        } catch (e) {
             request.log.error(e);
-            return reply.code(500).send({ error: "Failed to create session: " + e.message });
+            return reply.code(500).send({ error: "Failed to create session: " + (e as Error).message });
         }
     });
 
@@ -121,7 +126,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
     });
 
     // PUT /:id - Configure Session
-    fastify.put<{ Params: { id: string }; Body: any }>("/:id", async (request, reply) => {
+    fastify.put<{ Params: { id: string }; Body: z.infer<typeof UpdateUserSessionSchema> }>("/:id", async (request, reply) => {
         const user = request.user as { id: number };
         const id = parseInt(request.params.id);
         if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
@@ -141,7 +146,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
 
             if (!current) return reply.code(404).send({ error: "Session not found or not owned" });
 
-            const currentMeta = current.metadata as any || {};
+            const currentMeta = current.metadata as SessionMetadata || {};
             const newMeta = { ...currentMeta, ...metadata };
 
             const [updated] = await fastify.db.update(sessions)
@@ -150,7 +155,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 .returning();
 
             return updated;
-        } catch (e: any) {
+        } catch (e) {
             request.log.error(e);
             return reply.code(500).send({ error: "Update failed" });
         }
@@ -177,7 +182,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             await fastify.baileys.removeSessionData(id.toString());
 
             return { success: true, message: "Session deleted" };
-        } catch (e: any) {
+        } catch (e) {
             request.log.error(e);
             return reply.code(500).send({ error: "Delete failed" });
         }

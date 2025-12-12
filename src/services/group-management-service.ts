@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { sessions, groupChats, links } from "../db/schema";
 import { eq, and } from "drizzle-orm";
-import { SessionMetadata } from "../db/schema";
+import { SessionMetadata, GroupChatMetadata } from "../db/schema";
 
 export class GroupManagementService {
     fastify: FastifyInstance;
@@ -119,8 +119,8 @@ export class GroupManagementService {
 
             console.log(`[GroupMgmt] Created Group ${groupJid}`);
 
-        } catch (e: any) {
-            console.error(`[GroupMgmt] Failed to create group: ${e.message}`);
+        } catch (e) {
+            console.error(`[GroupMgmt] Failed to create group: ${(e as Error).message}`);
             return;
         }
 
@@ -168,7 +168,7 @@ export class GroupManagementService {
         });
         if (!group) return;
 
-        const targetCount = (group.metadata as any)?.targetNumberOfUser || 10;
+        const targetCount = (group.metadata as GroupChatMetadata)?.targetNumberOfUser || 10;
 
         // Find candidates: participatesInGroups = true
         // isOwned = false (Real users)? Or bots too? 
@@ -321,7 +321,7 @@ export class GroupManagementService {
         return Math.floor(Math.random() * maxMembers) + 1;
     }
 
-    private shuffleArray(array: any[]) {
+    private shuffleArray<T>(array: T[]) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [array[i], array[j]] = [array[j], array[i]];

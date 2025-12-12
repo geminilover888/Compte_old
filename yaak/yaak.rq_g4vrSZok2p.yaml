@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_g4vrSZok2p
+createdAt: 2025-12-12T00:37:24.825344900
+updatedAt: 2025-12-12T00:37:30.143083600
+workspaceId: wk_dvoGG6uKG4
+folderId: fl_hkpvwRnY3c
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: ''
+sortPriority: 2000.0005
+url: ${[ backend ]}/user/profile
+urlParameters: []

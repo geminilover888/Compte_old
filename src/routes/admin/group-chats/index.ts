@@ -61,9 +61,9 @@ const groupChatsRoutes: FastifyPluginAsync = async (fastify) => {
                 }).returning();
 
                 return newGroup;
-            } catch (err: any) {
+            } catch (err) {
                 request.log.error(err);
-                return reply.code(500).send({ error: "Failed to create group on WhatsApp", details: err.message });
+                return reply.code(500).send({ error: "Failed to create group on WhatsApp", details: (err as Error).message });
             }
         }
     );

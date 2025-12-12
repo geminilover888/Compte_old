@@ -60,7 +60,7 @@ export default fp(async (fastify) => {
 
 declare module "fastify" {
   interface FastifyInstance {
-    authenticate: any;
-    authenticateAdmin: any;
+    authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    authenticateAdmin: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }

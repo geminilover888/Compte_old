@@ -24,7 +24,7 @@ export const usePostgresAuthState = async (fastify: FastifyInstance, sessionId: 
     };
 
     // Helper to write JSON data
-    const writeData = async (key: string, value: any) => {
+    const writeData = async (key: string, value: unknown) => {
         const jsonValue = JSON.parse(JSON.stringify(value, BufferJSON.replacer));
 
         await fastify.db.insert(authentications).values({

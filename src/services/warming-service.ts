@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { sessions, links } from "../db/schema";
+import { sessions, links, SessionMetadata } from "../db/schema";
 import { eq, ne, and } from "drizzle-orm";
 import * as fs from 'fs';
 import * as path from 'path';
@@ -7,7 +7,7 @@ import * as path from 'path';
 interface LinkConfig {
     interactionStrength: number;
     lastInteractionTime?: string;
-    nextInteractionScheduled?: string;
+    nextInteractionScheduled: string;
     nextMessageIndex?: number;
     messagesRemainingInTurn?: number;
 }
@@ -32,6 +32,16 @@ export class WarmingService {
         if (!currentSession || !currentSession.isOwned) {
             console.log(`[Warming] Session ${sessionId} is a user session (or not found). Skipping warming links.`);
             return;
+        }
+
+        const metadata = currentSession.metadata as SessionMetadata;
+        const prob = metadata?.sendSelfProbability || 0; // Default to 0
+
+        // 0. Handle Self-Message Link
+        if (prob > 0) {
+            console.log(`[Warming] Session ${sessionId} has sendSelfProbability ${prob}. Ensuring self-link.`);
+            // Create loopback link with defined probability as interaction strength
+            await this.ensureLink(currentSessionId, currentSessionId, prob);
         }
 
         // Find all other ACTIVE sessions (potential peers) that are ALSO owned system sessions
@@ -62,7 +72,7 @@ export class WarmingService {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    async ensureLink(sourceId: number, targetId: number) {
+    async ensureLink(sourceId: number, targetId: number, interactionStrength?: number) {
         const existingLink = await this.fastify.db.query.links.findFirst({
             where: and(
                 eq(links.sourceSessionId, sourceId),
@@ -88,31 +98,46 @@ export class WarmingService {
                     targetSessionId: targetId,
                     linkType: "dm",
                     config: {
-                        interactionStrength: Math.random(), // Random 0-1
+                        interactionStrength: interactionStrength ?? Math.random(), // Use provided or Random 0-1
                         nextInteractionScheduled: nextScheduled,
                         nextMessageIndex: 0,
                         messagesRemainingInTurn: 0, // Start ready for a new turn
                     },
                 })
                 .returning();
-            console.log(`Created warming link: ${sourceId} -> ${targetId}`);
+            console.log(`Created warming link: ${sourceId} -> ${targetId} (Strength: ${interactionStrength ?? 'Random'})`);
 
             // Schedule first message
             await this.scheduleWarmingMessage(newLink.id, startDelay);
         } else {
+            // If interactionStrength is provided and different, update it
+            const currentConfig = existingLink.config as LinkConfig;
+            let newConfig = { ...currentConfig };
+
+            if (interactionStrength !== undefined && currentConfig.interactionStrength !== interactionStrength) {
+                newConfig.interactionStrength = interactionStrength;
+            }
+
             // Resume warming if link exists (e.g. reconnected)
+            // But if it's already scheduled in future, maybe we don't need to force update?
+            // "Resume" logic usually implies it might have been dormant. 
+            // For now, we preserve the "resume" behavior but only update DB if config changed.
+
             console.log(`Resuming warming link: ${sourceId} -> ${targetId}`);
             // Resume with a random delay to prevent instant burst upon reconnect
             const resumeDelay = this.calculateDelay(minInterval, maxInterval);
             const nextScheduled = new Date(Date.now() + resumeDelay).toISOString();
 
+            // We always update nextScheduled on "ensureLink" call as per original logic (resetting dormancy)
+            // But be careful not to overwrite if it's already active? 
+            // Original logic: Always set nextScheduled. 
+
+            newConfig.nextInteractionScheduled = nextScheduled;
+            newConfig.messagesRemainingInTurn = 0;
+
             await this.fastify.db.update(links)
                 .set({
-                    config: {
-                        ...(existingLink.config as any),
-                        nextInteractionScheduled: nextScheduled,
-                        messagesRemainingInTurn: 0
-                    }
+                    config: newConfig
                 })
                 .where(eq(links.id, existingLink.id));
 
@@ -199,7 +224,7 @@ export class WarmingService {
         }
 
         // --- CONTENT SELECTION LOGIC ---
-        const meta = link.sourceSession.metadata as any;
+        const meta = link.sourceSession.metadata as SessionMetadata;
         const lang = meta?.language === 'cn' ? 'cn' : 'en';
 
         const imgRatio = meta?.imageSendRatio || 0;
@@ -228,7 +253,7 @@ export class WarmingService {
                     const fileContent = fs.readFileSync(filePath, 'utf-8');
                     msgList = JSON.parse(fileContent);
                 } catch (err) {
-                    console.error(`[Warming] Failed to load messages form ${filePath}: ${(err as any).message}`);
+                    console.error(`[Warming] Failed to load messages form ${filePath}: ${(err as Error).message}`);
                     msgList = [{ message: "Hello!" }];
                 }
 
@@ -260,7 +285,7 @@ export class WarmingService {
                         logContent = `[${contentType.toUpperCase()}: ${randomFile}]`;
                     }
                 } catch (err) {
-                    console.warn(`[Warming] Failed to load media from ${dirPath}: ${(err as any).message}`);
+                    console.warn(`[Warming] Failed to load media from ${dirPath}: ${(err as Error).message}`);
                 }
 
                 if (fileBuffer) {
@@ -310,6 +335,14 @@ export class WarmingService {
                 `[Warming] Session ${link.sourceSessionId} sent to ${destinationJid} (${messagesRemaining} left): ${logContent}`,
             );
 
+            // 5. Auto-Archive (for OUTGOING)
+            if (meta?.archiveAllChat) {
+                // Archive the chat for the SOURCE session
+                setTimeout(async () => {
+                    await this.fastify.baileys.archiveChat(link.sourceSessionId.toString(), destinationJid!);
+                }, 3000); // Wait a bit after sending
+            }
+
         } catch (e) {
             console.error(`[Warming] Failed to send message for link ${linkId}:`, e);
         }
@@ -348,7 +381,8 @@ export class WarmingService {
         const session = await this.fastify.db.query.sessions.findFirst({
             where: eq(sessions.id, link.sourceSessionId)
         });
-        const sessionMeta = session?.metadata as any;
+        const sessionMeta = session?.metadata as SessionMetadata;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const distribution = sessionMeta?.activityDistribution as any[];
 
         let nextScheduledTime: Date;
@@ -415,7 +449,7 @@ export class WarmingService {
         await this.scheduleWarmingMessage(linkId, finalDelay);
     }
 
-    private checkActivityWindow(date: Date, distribution: any[]): { inWindow: boolean, intensity: number, nextStart: Date } {
+    private checkActivityWindow(date: Date, distribution: NonNullable<SessionMetadata['activityDistribution']>): { inWindow: boolean, intensity: number, nextStart: Date } {
         const parseTime = (t: string) => {
             const [h, m] = t.split(':').map(Number);
             return h * 60 + m;

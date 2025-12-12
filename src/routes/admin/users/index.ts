@@ -45,8 +45,9 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
         try {
             const newUser = await fastify.db.insert(users).values(userData).returning();
             return newUser[0];
-        } catch (e: any) {
-            if (e.code === '23505') { // Unique constraint violation
+        } catch (e) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            if ((e as any).code === '23505') { // Unique constraint violation
                 return reply.code(409).send({ error: "Username or API Key already exists" });
             }
             throw e;

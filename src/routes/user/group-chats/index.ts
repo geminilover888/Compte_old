@@ -32,8 +32,8 @@ const userGroupChatsRoutes: FastifyPluginAsync = async (fastify) => {
             request.log.warn("Failed to fetch joined groups from Baileys, using empty list");
         }
 
-        const joined: any[] = [];
-        const notJoined: any[] = [];
+        const joined: typeof groupChats.$inferSelect[] = [];
+        const notJoined: typeof groupChats.$inferSelect[] = [];
 
         // Admin session for meta fetching
         const adminSession = await fastify.db.query.sessions.findFirst({
@@ -124,7 +124,7 @@ const userGroupChatsRoutes: FastifyPluginAsync = async (fastify) => {
             try {
                 const meta = await fastify.baileys.getGroupMetadata(adminSession.id.toString(), group.groupChatId);
                 currentGroupCount = meta.participants.length;
-            } catch (e: any) {
+            } catch (e) {
                 return reply.code(404).send({ error: "Group not found on WhatsApp" });
             }
 
@@ -177,9 +177,9 @@ const userGroupChatsRoutes: FastifyPluginAsync = async (fastify) => {
 
                 return { success: true, method, promoted };
 
-            } catch (err: any) {
+            } catch (err) {
                 request.log.error(err);
-                return reply.code(500).send({ error: "Failed to join group", details: err.message });
+                return reply.code(500).send({ error: "Failed to join group", details: (err as Error).message });
             }
         });
 };

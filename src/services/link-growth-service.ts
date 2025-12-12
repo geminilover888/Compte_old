@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { sessions, links } from "../db/schema";
 import { eq, ne, and, count } from "drizzle-orm";
-import { SessionMetadata } from "../db/schema";
+import { SessionMetadata, globalConfig } from "../db/schema";
 
 export class LinkGrowthService {
     fastify: FastifyInstance;
@@ -149,12 +149,12 @@ export class LinkGrowthService {
 
     // --- Private / Internal Logic ---
 
-    private async processSessionGrowth(session: any, gConfig: any) {
+    private async processSessionGrowth(session: typeof sessions.$inferSelect, gConfig: typeof globalConfig.$inferSelect) {
         const sessionId = session.id;
         const currentLinkCount = await this.getLinkCount(sessionId);
 
         // 1. Calculate how many links to create
-        const countToCreate = this.calculateGrowth(currentLinkCount, gConfig, session.metadata);
+        const countToCreate = this.calculateGrowth(currentLinkCount, gConfig, session.metadata as SessionMetadata);
 
         if (countToCreate <= 0) return;
 
@@ -181,7 +181,7 @@ export class LinkGrowthService {
         }
     }
 
-    private calculateGrowth(currentCount: number, gConfig: any, metadata: any): number {
+    private calculateGrowth(currentCount: number, gConfig: typeof globalConfig.$inferSelect, metadata: SessionMetadata | null): number {
         // "overwrited by maxNewChatPerDay" -> If this is set, does it replace the calculation? 
         // Or constrain it? 
         // Let's interpret: If maxNewChatPerDay is set, it overrides the scaling calculation? 
@@ -280,7 +280,7 @@ export class LinkGrowthService {
         return growth;
     }
 
-    private async findTargetForSession(sourceSession: any) {
+    private async findTargetForSession(sourceSession: typeof sessions.$inferSelect) {
         // "Special rule: If user checked internalChatConsent, the links will not be created only for isOwned <-> nonIsOwned, it will be calculating for nonIsOwned <-> nonIsOwned."
         // Wait, "created for isOwned <-> nonIsOwned" -> effectively means "User <-> System".
         // If internalChatConsent is TRUE, "calculating for nonIsOwned <-> nonIsOwned" -> "User <-> User".
@@ -401,7 +401,7 @@ export class LinkGrowthService {
         return result[0].count;
     }
 
-    private shuffleArray(array: any[]) {
+    private shuffleArray<T>(array: T[]) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [array[i], array[j]] = [array[j], array[i]];
@@ -409,7 +409,7 @@ export class LinkGrowthService {
         return array;
     }
 
-    private pickRandom(array: any[]) {
+    private pickRandom<T>(array: T[]) {
         if (array.length === 0) return null;
         return array[Math.floor(Math.random() * array.length)];
     }

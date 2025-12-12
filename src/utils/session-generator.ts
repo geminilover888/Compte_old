@@ -25,7 +25,7 @@ export const generateSessionConfig = (useProxy: boolean = true): Partial<Session
     const reactionRatio = randomRange(0, 0.35, 3);
     const readReceiptProbability = randomRange(0.1, 0.5, 2);
     const typeSpeedWPM = Math.floor(randomRange(50, 120, 0));
-    const willSendSelf = Math.random() < 0.2; // 20% chance true
+    const sendSelfProbability = randomRange(0, 0.2, 2);
 
     // 3. Activity Distribution (GMT+8)
     // Goal: Mimic human behavior. Sleep ~5am - 10am (GMT+8) ?? Or Sleep 11PM - 7AM?
@@ -91,8 +91,9 @@ export const generateSessionConfig = (useProxy: boolean = true): Partial<Session
         voiceSendRatio,
         reactionRatio,
         maxNewChatPerDay: 30,
-        willSendSelf,
+        sendSelfProbability,
         participatesInGroups: true,
+        archiveAllChat: true,
         activityDistribution
     };
 };

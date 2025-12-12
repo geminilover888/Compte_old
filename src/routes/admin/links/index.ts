@@ -1,5 +1,5 @@
 import { FastifyPluginAsync } from "fastify";
-import { links } from "../../../db/schema";
+import { links, sessions, SessionMetadata } from "../../../db/schema";
 import { eq } from "drizzle-orm";
 import * as fs from 'fs';
 import * as path from 'path';
@@ -8,7 +8,7 @@ const linksRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.addHook("onRequest", fastify.authenticateAdmin);
 
     // Helper to load messages
-    let messagesCache: { en: any[]; cn: any[] } | null = null;
+    let messagesCache: { en: { message: string }[]; cn: { message: string }[] } | null = null;
     const getMessages = () => {
         if (messagesCache) return messagesCache;
 
@@ -30,12 +30,12 @@ const linksRoutes: FastifyPluginAsync = async (fastify) => {
         return messagesCache;
     };
 
-    const enrichLink = (link: any) => {
-        const meta = link.sourceSession?.metadata as any;
+    const enrichLink = (link: typeof links.$inferSelect & { sourceSession: typeof sessions.$inferSelect | null }) => {
+        const meta = link.sourceSession?.metadata as SessionMetadata;
         const lang = meta?.language === 'cn' ? 'cn' : 'en';
         const msgs = getMessages()[lang];
 
-        const config = link.config || {};
+        const config = (link.config || {}) as { nextMessageIndex?: number };
         const nextIndex = config.nextMessageIndex || 0;
 
         const message = msgs.length > 0
@@ -87,8 +87,9 @@ const linksRoutes: FastifyPluginAsync = async (fastify) => {
             });
             if (!link) return newLink[0];
             return enrichLink(link);
-        } catch (e: any) {
-            if (e.code === '23503') { // Foreign key violation
+        } catch (e) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            if ((e as any).code === '23503') { // Foreign key violation
                 return reply.code(400).send({ error: "Invalid reference (session or group chat)" });
             }
             throw e;

@@ -35,8 +35,9 @@ export interface SessionMetadata {
   voiceSendRatio: number;
   reactionRatio: number;
   maxNewChatPerDay: number;
-  willSendSelf: boolean;
+  sendSelfProbability: number;
   participatesInGroups: boolean;
+  archiveAllChat: boolean;
   activityDistribution: Array<{
     startTime: string;
     endTime: string;

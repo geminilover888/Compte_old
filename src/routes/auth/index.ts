@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 const authRoutes: FastifyPluginAsync = async (fastify) => {
   // POST /auth/login
   fastify.post("/login", async (request, reply) => {
-    const { username, password } = request.body as any;
+    const { username, password } = request.body as { username: string; password: string };
 
     const user = await fastify.db.query.users.findFirst({
       where: eq(users.username, username),

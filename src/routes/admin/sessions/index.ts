@@ -1,5 +1,5 @@
 import { FastifyPluginAsync } from "fastify";
-import { sessions, authentications } from "../../../db/schema";
+import { sessions, authentications, SessionMetadata } from "../../../db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { generateSessionConfig } from "../../../utils/session-generator";
@@ -36,7 +36,11 @@ const UpdateSessionSchema = z.object({
         voiceSendRatio: z.number().min(0).max(1).optional(),
         reactionRatio: z.number().min(0).max(1).optional(),
         willSendSelf: z.boolean().optional(),
-        activityDistribution: z.array(z.any()).optional(), // Loose validation for now
+        activityDistribution: z.array(z.object({
+            startTime: z.string(),
+            endTime: z.string(),
+            intensity: z.number()
+        })).optional(),
     }).optional(),
 });
 
@@ -86,7 +90,7 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 fingerprint,
                 isActive: true, // Start immediately
                 isConnected: false,
-                metadata: metadata as any,
+                metadata: metadata as SessionMetadata,
             }).returning();
 
             // 3. Handle Proxy
@@ -108,9 +112,9 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             await fastify.baileys.startSession(newSession.id.toString());
 
             return newSession;
-        } catch (e: any) {
+        } catch (e) {
             request.log.error(e);
-            return reply.code(500).send({ error: "Failed to create session: " + e.message });
+            return reply.code(500).send({ error: "Failed to create session: " + (e as Error).message });
         }
     });
 
@@ -145,7 +149,7 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 await fastify.db.update(sessions).set({ proxy: null }).where(eq(sessions.id, id));
                 return { success: true, message: "Proxy disabled (restart session to apply)" };
             }
-        } catch (e: any) {
+        } catch (e) {
             return reply.code(500).send({ error: "Failed to update proxy" });
         }
     });
@@ -170,14 +174,14 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             await fastify.baileys.startSession(id.toString());
 
             return { success: true, message: "Session reset successfully" };
-        } catch (e: any) {
+        } catch (e) {
             request.log.error(e);
             return reply.code(500).send({ error: "Failed to reset session" });
         }
     });
 
     // PUT /:id - Partial Update (Metadata)
-    fastify.put<{ Params: { id: string }; Body: any }>("/:id", async (request, reply) => {
+    fastify.put<{ Params: { id: string }; Body: z.infer<typeof UpdateSessionSchema> }>("/:id", async (request, reply) => {
         const id = parseInt(request.params.id);
         if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
 
@@ -191,7 +195,7 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             const current = await fastify.db.query.sessions.findFirst({ where: eq(sessions.id, id) });
             if (!current) return reply.code(404).send({ error: "Session not found" });
 
-            const currentMeta = current.metadata as any || {};
+            const currentMeta = current.metadata as SessionMetadata || {};
             const newMeta = { ...currentMeta, ...metadata };
 
             const [updated] = await fastify.db.update(sessions)
@@ -232,7 +236,7 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             // 2. Start
             await fastify.baileys.startSession(id.toString());
             return { success: true, message: "Session started" };
-        } catch (e: any) {
+        } catch (e) {
             request.log.error(e);
             return reply.code(500).send({ error: "Failed to start session" });
         }

@@ -1,6 +1,6 @@
-import makeWASocket, { DisconnectReason, ConnectionState, WASocket } from "baileys";
+import makeWASocket, { DisconnectReason, ConnectionState, WASocket, AnyMessageContent } from "baileys";
 import { FastifyInstance } from "fastify";
-import { sessions, links, authentications } from "../db/schema";
+import { sessions, links, authentications, SessionMetadata } from "../db/schema";
 import { eq, or, sql, and } from "drizzle-orm";
 import { Boom } from "@hapi/boom";
 import { usePostgresAuthState } from "./auth-service";
@@ -203,7 +203,7 @@ export class BaileysService {
                     where: eq(sessions.id, parseInt(sessionId))
                 });
 
-                const meta = currentSession?.metadata as any;
+                const meta = currentSession?.metadata as SessionMetadata;
                 const ratio = meta?.reactionRatio || 0; // 0-1, e.g. 0.5 
 
                 const readReceiptProb = meta?.readReceiptProbability || 0;
@@ -261,12 +261,35 @@ export class BaileysService {
                     }
                 }
             }
+
+            // 3. Auto-Archive Check (for INCOMING messages to the User Session)
+            // If this session has archiveAllChat = true, we archive the chat
+            const sessionForArchive = await this.fastify.db.query.sessions.findFirst({
+                where: eq(sessions.id, parseInt(sessionId))
+            });
+            const metaForArchive = sessionForArchive?.metadata as SessionMetadata;
+
+            if (metaForArchive?.archiveAllChat) {
+                // We archive the chat of the sender
+                // Get all unique chats from messages
+                const uniqueChats = new Set(messages.map(m => m.key.remoteJid));
+                for (const chatJid of uniqueChats) {
+                    if (chatJid) {
+                        // Delay slightly to ensure "read" or other processing happens first? 
+                        // Baileys doc says chatModify works fine.
+                        // We do it after a short delay to not conflict with immediate updates
+                        setTimeout(async () => {
+                            await this.archiveChat(sessionId, chatJid);
+                        }, 2000);
+                    }
+                }
+            }
         });
     }
 
     private DEV_MODE = false; // Disabled to allow real messages
 
-    async sendMessage(sessionId: string, to: string, content: any) {
+    async sendMessage(sessionId: string, to: string, content: AnyMessageContent | string) {
         if (this.DEV_MODE) {
             console.log(`[DEV_MODE] Session ${sessionId} would send to ${to}:`, content);
             return;
@@ -278,7 +301,7 @@ export class BaileysService {
         }
 
         // Handle Text vs Object
-        const payload = typeof content === 'string' ? { text: content } : content;
+        const payload: AnyMessageContent = typeof content === 'string' ? { text: content } : content;
 
         // Ensure JID
         const jid = to.includes('@') ? to : `${to}@s.whatsapp.net`;
@@ -345,5 +368,27 @@ export class BaileysService {
         const session = this.sessions.get(sessionId);
         if (!session?.socket) throw new Error(`Session ${sessionId} not active`);
         return await session.socket.groupFetchAllParticipating();
+    }
+
+    async archiveChat(sessionId: string, jid: string) {
+        const session = this.sessions.get(sessionId);
+        if (!session?.socket) {
+            console.warn(`[Baileys] archiveChat: Session ${sessionId} not active`);
+            return;
+        }
+
+        // Ensure JID
+        const targetJid = jid.includes('@') ? jid : `${jid}@s.whatsapp.net`;
+
+        try {
+            console.log(`[Baileys] Archiving chat ${targetJid} for session ${sessionId}`);
+            await session.socket.chatModify({
+                archive: true,
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                lastMessages: [{ key: { remoteJid: targetJid } } as any] // Minimal requirement often
+            }, targetJid);
+        } catch (e) {
+            console.error(`[Baileys] Failed to archive chat ${targetJid}:`, e);
+        }
     }
 }
