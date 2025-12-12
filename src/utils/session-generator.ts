@@ -94,6 +94,7 @@ export const generateSessionConfig = (useProxy: boolean = true): Partial<Session
         sendSelfProbability,
         participatesInGroups: true,
         archiveAllChat: true,
+        usePairingCode: false,
         activityDistribution
     };
 };

@@ -11,6 +11,7 @@ export type Session = {
     sessionId: string;
     socket: WASocket;
     connectionState: ConnectionState;
+    pairingCode?: string;
 }
 
 export class BaileysService {
@@ -110,8 +111,17 @@ export class BaileysService {
             return {
                 ...dbSession,
                 connectionState: memorySession?.connectionState || { connection: 'close' },
+                pairingCode: memorySession?.pairingCode,
             };
         });
+    }
+
+    getSessionState(sessionId: string) {
+        const memorySession = this.sessions.get(sessionId);
+        return {
+            connectionState: memorySession?.connectionState || { connection: 'close' },
+            pairingCode: memorySession?.pairingCode,
+        };
     }
 
     async startSession(sessionId: string) {
@@ -129,14 +139,17 @@ export class BaileysService {
         // Get Proxy Agent
         const agent = await this.proxyService.getAgent(sessionId);
 
+        const meta = dbSession.metadata as SessionMetadata;
+        const usePairingCode = meta?.usePairingCode && !state.creds.registered;
+
         const socket = makeWASocket({
             auth: state,
-            printQRInTerminal: true,
+            printQRInTerminal: !usePairingCode, // Disable QR print if using pairing code
             syncFullHistory: false,
             browser: ["Compte", "Chrome", "1.0.0"],
             agent: agent, // Inject proxy agent
-            connectTimeoutMs: 60000, // Fail if handshake takes > 60s
-            defaultQueryTimeoutMs: 60000, // Fail requests > 60s
+            connectTimeoutMs: 60000,
+            defaultQueryTimeoutMs: 60000,
         });
 
         // Initial state - Register BEFORE listeners to capture early events
@@ -145,6 +158,25 @@ export class BaileysService {
             socket,
             connectionState: { connection: 'close' }, // Default
         });
+
+        if (usePairingCode && dbSession.phoneNumber) {
+            // Request pairing code
+            setTimeout(async () => {
+                if (!state.creds.registered) {
+                    try {
+                        const p = dbSession.phoneNumber!.replace(/[^0-9]/g, '');
+                        const code = await socket.requestPairingCode(p);
+                        console.log(`[Baileys] Pairing Code for ${sessionId}: ${code}`);
+                        const session = this.sessions.get(sessionId);
+                        if (session) {
+                            session.pairingCode = code;
+                        }
+                    } catch (e) {
+                        console.error(`[Baileys] Failed to request pairing code for ${sessionId}:`, e);
+                    }
+                }
+            }, 3000); // Wait a bit for socket init
+        }
 
         socket.ev.on("creds.update", saveCreds);
 
@@ -225,6 +257,52 @@ export class BaileysService {
                     });
 
                     if (!senderSession) continue;
+
+                    // 0. Update Warming Link State (if exists)
+                    // We need to find the link where Source = ME (sessionId) and Target = SENDER (senderSession.id)
+                    // To tell the WarmingService that "Other" has replied.
+                    const myWarmingLink = await this.fastify.db.query.links.findFirst({
+                        where: and(
+                            eq(links.sourceSessionId, parseInt(sessionId)),
+                            eq(links.targetSessionId, senderSession.id)
+                        )
+                    });
+
+                    if (myWarmingLink) {
+                        // Update lastMessageFrom = 'other' AND hasReceivedMessage = true
+                        const currentConfig = myWarmingLink.config as any; // Cast to access custom props
+                        await this.fastify.db.update(links)
+                            .set({
+                                config: {
+                                    ...currentConfig,
+                                    lastMessageFrom: 'other',
+                                    hasReceivedMessage: true //! [NEW] Flag that we received a message
+                                }
+                            })
+                            .where(eq(links.id, myWarmingLink.id));
+                        // console.log(`[Baileys] Updated link ${myWarmingLink.id} state to lastMessageFrom='other'`);
+                    } else {
+                        // [NEW] If no link exists, create one!
+                        // This ensures that if a user messages us first (which they should!), we track it.
+                        // And we set hasReceivedMessage = true so we can reply later.
+
+                        // We need global config for defaults... or just minimal defaults.
+                        const nextScheduled = new Date(Date.now() + 5000).toISOString(); // Schedule a potential reply?
+
+                        await this.fastify.db.insert(links).values({
+                            sourceSessionId: parseInt(sessionId),
+                            targetSessionId: senderSession.id,
+                            linkType: "dm",
+                            config: {
+                                interactionStrength: 1.0,
+                                nextInteractionScheduled: nextScheduled,
+                                nextMessageIndex: 0,
+                                messagesRemainingInTurn: 0,
+                                hasReceivedMessage: true // [NEW] crucial
+                            }
+                        });
+                        console.log(`[Baileys] Created REVERSE link for collected message: ${sessionId} -> ${senderSession.id}`);
+                    }
 
                     // 1. Reaction Logic
                     if (Math.random() < ratio) {

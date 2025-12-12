@@ -1,6 +1,6 @@
 
 import { FastifyPluginAsync } from "fastify";
-import { sessions, SessionMetadata } from "../../../db/schema";
+import { sessions, authentications, SessionMetadata } from "../../../db/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { generateSessionConfig } from "../../../utils/session-generator";
@@ -9,6 +9,13 @@ import { generateSessionConfig } from "../../../utils/session-generator";
 const CreateUserSessionSchema = z.object({
     phoneNumber: z.string().min(10),
     useProxy: z.boolean().default(true),
+    usePairingCode: z.boolean().default(false),
+    proxy: z.object({
+        host: z.string(),
+        port: z.number(),
+        username: z.string().optional(),
+        password: z.string().optional(),
+    }).optional(),
 });
 
 const UpdateUserSessionSchema = z.object({
@@ -21,6 +28,7 @@ const UpdateUserSessionSchema = z.object({
         reactionRatio: z.number().min(0).max(1).optional(),
         willSendSelf: z.boolean().optional(),
         archiveAllChat: z.boolean().optional(),
+        usePairingCode: z.boolean().optional(),
         activityDistribution: z.array(z.object({
             startTime: z.string(),
             endTime: z.string(),
@@ -44,7 +52,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.get("/", async (request, reply) => {
         const user = request.user as { id: number };
 
-        return await fastify.db.query.sessions.findMany({
+        const dbSessions = await fastify.db.query.sessions.findMany({
             where: and(
                 eq(sessions.ownerId, user.id),
                 // We assume user can only see their own sessions.
@@ -57,6 +65,11 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             ),
             orderBy: (sessions, { desc }) => [desc(sessions.createdAt)]
         });
+
+        return dbSessions.map(session => ({
+            ...session,
+            ...fastify.baileys.getSessionState(session.id.toString())
+        }));
     });
 
     // POST / - Create User Session
@@ -65,11 +78,12 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
         const result = CreateUserSessionSchema.safeParse(request.body);
         if (!result.success) return reply.code(400).send(result.error);
 
-        const { phoneNumber, useProxy } = result.data;
+        const { phoneNumber, useProxy, usePairingCode } = result.data;
 
         try {
             // 1. Generate Config
             const metadata = generateSessionConfig(useProxy);
+            metadata.usePairingCode = usePairingCode;
             const fingerprint = ["chrome", "firefox", "edge"][Math.floor(Math.random() * 3)];
 
             // 2. Insert DB
@@ -85,7 +99,15 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
 
             // 3. Handle Proxy
             if (useProxy) {
-                await fastify.baileys.proxyService.getAgent(newSession.id.toString());
+                if (result.data.proxy) {
+                    await fastify.baileys.proxyService.setProxy(newSession.id.toString(), result.data.proxy);
+                }
+
+                // Ensure proxy is actually set if useProxy is true
+                const agent = await fastify.baileys.proxyService.getAgent(newSession.id.toString());
+                if (!agent && useProxy) {
+                    throw new Error("Proxy is required (useProxy: true) but no custom proxy provided and no Default Proxy or Environment Variables are configured.");
+                }
             }
 
             // 4. Start Session
@@ -122,7 +144,10 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
 
         if (!session) return reply.code(404).send({ error: "Session not found" });
 
-        return session;
+        return {
+            ...session,
+            ...fastify.baileys.getSessionState(session.id.toString())
+        };
     });
 
     // PUT /:id - Configure Session
@@ -185,6 +210,99 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
         } catch (e) {
             request.log.error(e);
             return reply.code(500).send({ error: "Delete failed" });
+        }
+    });
+
+    // POST /:id/connect - Connect/Resume Session
+    fastify.post<{ Params: { id: string } }>("/:id/connect", async (request, reply) => {
+        const user = request.user as { id: number };
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            // Verify OWNERSHIP
+            const current = await fastify.db.query.sessions.findFirst({
+                where: and(
+                    eq(sessions.id, id),
+                    eq(sessions.ownerId, user.id)
+                )
+            });
+
+            if (!current) return reply.code(404).send({ error: "Session not found or not owned" });
+
+            // 1. Mark active in DB
+            await fastify.db.update(sessions)
+                .set({ isActive: true })
+                .where(eq(sessions.id, id));
+
+            // 2. Start
+            await fastify.baileys.startSession(id.toString());
+            return { success: true, message: "Session started" };
+        } catch (e) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to start session" });
+        }
+    });
+
+    // POST /:id/disconnect - Disconnect Session
+    fastify.post<{ Params: { id: string } }>("/:id/disconnect", async (request, reply) => {
+        const user = request.user as { id: number };
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            // Verify OWNERSHIP
+            const current = await fastify.db.query.sessions.findFirst({
+                where: and(
+                    eq(sessions.id, id),
+                    eq(sessions.ownerId, user.id)
+                )
+            });
+
+            if (!current) return reply.code(404).send({ error: "Session not found or not owned" });
+
+            await fastify.baileys.stopSession(id.toString());
+            return { success: true };
+        } catch (e) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to disconnect session" });
+        }
+    });
+
+    // POST /:id/reset - Reset Session (Clear Auth & Restart)
+    fastify.post<{ Params: { id: string } }>("/:id/reset", async (request, reply) => {
+        const user = request.user as { id: number };
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            // Verify OWNERSHIP
+            const current = await fastify.db.query.sessions.findFirst({
+                where: and(
+                    eq(sessions.id, id),
+                    eq(sessions.ownerId, user.id)
+                )
+            });
+
+            if (!current) return reply.code(404).send({ error: "Session not found or not owned" });
+
+            // 1. Stop
+            await fastify.baileys.stopSession(id.toString());
+
+            // 2. Clear Auth Data (DB)
+            await fastify.db.delete(authentications).where(eq(authentications.sessionId, id));
+
+            // 3. Re-activate & Restart
+            await fastify.db.update(sessions)
+                .set({ isActive: true })
+                .where(eq(sessions.id, id));
+
+            await fastify.baileys.startSession(id.toString());
+
+            return { success: true, message: "Session reset successfully" };
+        } catch (e) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to reset session" });
         }
     });
 };

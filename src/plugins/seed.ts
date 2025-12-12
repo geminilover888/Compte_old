@@ -11,7 +11,7 @@ export default fp(async (fastify) => {
             await fastify.db.insert(globalConfig).values({
                 minMessageInterval: 1000,
                 maxMessageInterval: 5000,
-                maxMessagesPerTurn: 3,
+
                 maxConsecutiveMessageCount: 5,
                 maxGroupMembers: 50,
                 scalingFactor: 1.0,
@@ -24,9 +24,9 @@ export default fp(async (fastify) => {
         });
 
         if (!adminUser) {
-            const passwordHash = await bcrypt.hash("admin123", 10);
+            const passwordHash = await bcrypt.hash("adminaccounttest", 10);
             await fastify.db.insert(users).values({
-                username: "admin",
+                username: "ad",
                 passwordHash,
 
                 role: "admin",

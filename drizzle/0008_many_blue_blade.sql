@@ -1,0 +1,1 @@
+-- ALTER TABLE "global_config" DROP COLUMN "max_messages_per_turn";

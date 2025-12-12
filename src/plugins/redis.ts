@@ -22,6 +22,7 @@ export default fp(async (fastify) => {
         await fastify.baileys.warmingService.processWarmingMessage(linkId);
       } else if (job.name === "daily-growth-trigger") {
         await fastify.linkGrowth.scheduleDailyGrowth();
+        await fastify.baileys.warmingService.applyRelationshipDeviation();
       } else if (job.name === "create-link") {
         const { sessionId } = job.data;
         await fastify.linkGrowth.executeScheduledLinkCreation(sessionId);

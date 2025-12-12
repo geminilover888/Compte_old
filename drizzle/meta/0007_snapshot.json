@@ -1,9 +1,82 @@
 {
-  "id": "424f5105-a157-434f-8add-d49821b08ebb",
-  "prevId": "00000000-0000-0000-0000-000000000000",
+  "id": "6285e0cb-128f-47b2-83ed-de4dad7eb449",
+  "prevId": "2ebbaec2-dff8-4511-84ff-c6977c2e74f7",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.authentications": {
+      "name": "authentications",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "authentications_session_id_key_unique": {
+          "name": "authentications_session_id_key_unique",
+          "columns": [
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "authentications_session_id_sessions_id_fk": {
+          "name": "authentications_session_id_sessions_id_fk",
+          "tableFrom": "authentications",
+          "tableTo": "sessions",
+          "columnsFrom": [
+            "session_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.global_config": {
       "name": "global_config",
       "schema": "",
@@ -54,7 +127,35 @@
           "type": "double precision",
           "primaryKey": false,
           "notNull": false,
-          "default": 1
+          "default": 1.5
+        },
+        "scaling_ceiling": {
+          "name": "scaling_ceiling",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 60
+        },
+        "scaling_ceiling_increment": {
+          "name": "scaling_ceiling_increment",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 10
+        },
+        "initial_session_links": {
+          "name": "initial_session_links",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 2
+        },
+        "max_links_per_user": {
+          "name": "max_links_per_user",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 100
         },
         "updated_at": {
           "name": "updated_at",
@@ -84,13 +185,25 @@
         },
         "group_chat_id": {
           "name": "group_chat_id",
-          "type": "integer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
         "owner_id": {
           "name": "owner_id",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -236,6 +349,13 @@
           "notNull": false,
           "default": true
         },
+        "is_connected": {
+          "name": "is_connected",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "is_owned": {
           "name": "is_owned",
           "type": "boolean",
@@ -274,12 +394,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": 0
-        },
-        "activity": {
-          "name": "activity",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         },
         "metadata": {
           "name": "metadata",
@@ -347,18 +461,18 @@
           "primaryKey": false,
           "notNull": true
         },
-        "api_key": {
-          "name": "api_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "role": {
           "name": "role",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "default": "'admin'"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -377,13 +491,6 @@
           "nullsNotDistinct": false,
           "columns": [
             "username"
-          ]
-        },
-        "users_api_key_unique": {
-          "name": "users_api_key_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "api_key"
           ]
         }
       },

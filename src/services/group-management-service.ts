@@ -21,6 +21,12 @@ export class GroupManagementService {
         // 24 hours = 86400000 ms
         const delay = Math.floor(Math.random() * 86400000);
 
+        const gConfig = await this.fastify.db.query.globalConfig.findFirst();
+        if (gConfig?.isGroupServiceRunning === false) {
+            console.log(`[GroupMgmt] Skipping group creation for User ID ${targetUserId} (Service Disabled)`);
+            return;
+        }
+
         console.log(`[GroupMgmt] Scheduling group creation for User ID ${targetUserId} in ${delay}ms`);
 
         await this.fastify.queue.add(
@@ -36,6 +42,12 @@ export class GroupManagementService {
      */
     async executeGroupCreation(targetUserId: number) {
         console.log(`[GroupMgmt] Executing group creation for User ID ${targetUserId}`);
+
+        const gConfig = await this.fastify.db.query.globalConfig.findFirst();
+        if (gConfig?.isGroupServiceRunning === false) {
+            console.log(`[GroupMgmt] Aborting group execution for User ID ${targetUserId} (Service Disabled)`);
+            return;
+        }
 
         // 1. Get the target user session
         // Wait, targetUserId is creating a group. Is it for a specific SESSION of that user?

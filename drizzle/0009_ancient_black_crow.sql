@@ -1,0 +1,8 @@
+-- CREATE TABLE "message_logs" (
+-- 	"id" serial PRIMARY KEY NOT NULL,
+-- 	"link_id" integer NOT NULL,
+-- 	"message_type" text NOT NULL,
+-- 	"created_at" timestamp DEFAULT now()
+-- );
+--> statement-breakpoint
+-- ALTER TABLE "message_logs" ADD CONSTRAINT "message_logs_link_id_links_id_fk" FOREIGN KEY ("link_id") REFERENCES "public"."links"("id") ON DELETE no action ON UPDATE no action;

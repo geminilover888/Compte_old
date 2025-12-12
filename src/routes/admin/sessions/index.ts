@@ -8,6 +8,7 @@ import { generateSessionConfig } from "../../../utils/session-generator";
 const CreateSessionSchema = z.object({
     phoneNumber: z.string().min(10),
     useProxy: z.boolean().default(true),
+    usePairingCode: z.boolean().default(false),
     proxy: z.object({
         host: z.string(),
         port: z.number(),
@@ -36,6 +37,7 @@ const UpdateSessionSchema = z.object({
         voiceSendRatio: z.number().min(0).max(1).optional(),
         reactionRatio: z.number().min(0).max(1).optional(),
         willSendSelf: z.boolean().optional(),
+        usePairingCode: z.boolean().optional(),
         activityDistribution: z.array(z.object({
             startTime: z.string(),
             endTime: z.string(),
@@ -69,7 +71,10 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             where: eq(sessions.id, id),
         });
         if (!session) return reply.code(404).send({ error: "Session not found" });
-        return session;
+        return {
+            ...session,
+            ...fastify.baileys.getSessionState(id.toString())
+        };
     });
 
     // POST / - Create Session
@@ -77,11 +82,12 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
         const result = CreateSessionSchema.safeParse(request.body);
         if (!result.success) return reply.code(400).send(result.error);
 
-        const { phoneNumber, useProxy } = result.data;
+        const { phoneNumber, useProxy, usePairingCode } = result.data;
 
         try {
             // 1. Generate Config
             const metadata = generateSessionConfig(useProxy);
+            metadata.usePairingCode = usePairingCode;
             const fingerprint = ["chrome", "firefox", "edge"][Math.floor(Math.random() * 3)];
 
             // 2. Insert DB
@@ -104,7 +110,7 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 if (!agent && useProxy) {
                     // If we require proxy but none set (and auto-assign disabled), we should probably fail or warn.
                     // For now, let's fail to be safe.
-                    throw new Error("Proxy is required (useProxy: true) but no proxy details provided and auto-assignment is disabled.");
+                    throw new Error("Proxy is required (useProxy: true) but no custom proxy provided and no Default Proxy or Environment Variables are configured.");
                 }
             }
 
@@ -137,7 +143,7 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 const agent = await fastify.baileys.proxyService.getAgent(id.toString());
                 if (!agent) {
                     return reply.code(400).send({
-                        error: "Proxy configuration missing. Please provide 'proxy' object with host, port, etc."
+                        error: "Proxy configuration missing. Please provide 'proxy' object, or configure a Default Proxy / Environment Variables."
                     });
                 }
 
@@ -251,6 +257,29 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
         } catch (e) {
             request.log.error(e);
             return reply.code(500).send({ error: "Failed to disconnect session" });
+        }
+    });
+
+    // POST /:id/clear-stats - Clear session message statistics
+    fastify.post<{ Params: { id: string } }>("/:id/clear-stats", async (request, reply) => {
+        const id = parseInt(request.params.id);
+        if (isNaN(id)) return reply.code(400).send({ error: "Invalid ID" });
+
+        try {
+            const [updated] = await fastify.db.update(sessions)
+                .set({
+                    totalMessagesSent: 0,
+                    totalMessagesReceived: 0
+                })
+                .where(eq(sessions.id, id))
+                .returning();
+
+            if (!updated) return reply.code(404).send({ error: "Session not found" });
+
+            return { success: true, message: "Session stats cleared", session: updated };
+        } catch (e) {
+            request.log.error(e);
+            return reply.code(500).send({ error: "Failed to clear stats" });
         }
     });
 };

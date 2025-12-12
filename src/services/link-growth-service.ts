@@ -29,7 +29,8 @@ export class LinkGrowthService {
             return;
         }
 
-        const limit = 10;
+        const gConfig = await this.fastify.db.query.globalConfig.findFirst();
+        const limit = gConfig?.initialSessionLinks || 2;
 
         // Find potential targets: Active, Owned sessions, excluding self
         const potentialTargets = await this.fastify.db.query.sessions.findMany({
@@ -158,12 +159,7 @@ export class LinkGrowthService {
 
         if (countToCreate <= 0) return;
 
-        // Check if queue is paused
-        const isPaused = await this.fastify.redis.get("queue:paused");
-        if (isPaused === "true") {
-            console.log(`[LinkGrowth] Queue is paused. Skipping scheduling for Session ${sessionId}`);
-            return;
-        }
+
 
         console.log(`[LinkGrowth] Scheduling ${countToCreate} new links for Session ${sessionId}`);
 
@@ -384,6 +380,7 @@ export class LinkGrowthService {
             linkType: "dm",
             config: {
                 interactionStrength: 1.0,
+                relationshipDeviation: 0, // Default to 0
                 nextInteractionScheduled: new Date(Date.now() + startDelay).toISOString(),
                 nextMessageIndex: 0,
                 messagesRemainingInTurn: 0

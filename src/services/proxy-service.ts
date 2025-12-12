@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { HttpsProxyAgent } from "https-proxy-agent";
-import { sessions } from "../db/schema";
+import { sessions, globalConfig } from "../db/schema";
 import { eq } from "drizzle-orm";
 
 export class ProxyService {
@@ -27,7 +27,19 @@ export class ProxyService {
             return new HttpsProxyAgent(proxyUrl);
         }
 
-        // 2. Fallback to Environment Variables
+        // 2. Global Config Proxy (NEW)
+        const globalSettings = await this.fastify.db.select().from(globalConfig).limit(1);
+        if (globalSettings.length > 0) {
+            const { proxyHost, proxyPort, proxyUsername, proxyPassword } = globalSettings[0];
+            if (proxyHost && proxyPort) {
+                const auth = proxyUsername && proxyPassword ? `${proxyUsername}:${proxyPassword}@` : '';
+                const proxyUrl = `http://${auth}${proxyHost}:${proxyPort}`;
+                // console.log(`[Proxy] Using global config proxy for session ${sessionId}`);
+                return new HttpsProxyAgent(proxyUrl);
+            }
+        }
+
+        // 3. Fallback to Environment Variables
         if (process.env.PROXY_HOST && process.env.PROXY_PORT) {
             const host = process.env.PROXY_HOST;
             const port = parseInt(process.env.PROXY_PORT);

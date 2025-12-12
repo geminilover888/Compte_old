@@ -1,0 +1,1 @@
+ALTER TABLE "global_config" ADD COLUMN "is_group_service_running" boolean DEFAULT true;

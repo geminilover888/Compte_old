@@ -25,9 +25,9 @@ const userLinksRoutes: FastifyPluginAsync = async (fastify) => {
             },
         });
 
-        // Filter links to only include those where sourceSession is owned by user
+        // Filter links to only include those where sourceSession or targetSession is owned by user
         const filteredLinks = userLinks.filter(
-            (link) => link.sourceSession?.ownerId === user.id
+            (link) => link.sourceSession?.ownerId === user.id || link.targetSession?.ownerId === user.id
         );
 
         return filteredLinks;
@@ -56,8 +56,11 @@ const userLinksRoutes: FastifyPluginAsync = async (fastify) => {
             return reply.code(404).send({ error: "Link not found" });
         }
 
-        // Verify ownership - user must own the source session
-        if (link.sourceSession?.ownerId !== user.id) {
+        // Verify ownership - user must own the source session OR the target session
+        const isOwnerSource = link.sourceSession?.ownerId === user.id;
+        const isOwnerTarget = link.targetSession?.ownerId === user.id;
+
+        if (!isOwnerSource && !isOwnerTarget) {
             return reply.code(404).send({ error: "Link not found" });
         }
 

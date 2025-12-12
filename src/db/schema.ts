@@ -43,6 +43,7 @@ export interface SessionMetadata {
     endTime: string;
     intensity: number;
   }>;
+  usePairingCode?: boolean;
 }
 
 export const sessions = pgTable("sessions", {
@@ -108,14 +109,17 @@ export const links = pgTable("links", {
   ),
   config: jsonb("config").$type<{
     interactionStrength: number;
+    relationshipDeviation?: number; // Added: Deviation factor for relationship change
     lastInteractionTime?: string;
     nextInteractionScheduled: string;
     nextMessageIndex?: number;
     messagesRemainingInTurn?: number;
+    hasReceivedMessage?: boolean;
+    lastMessageFrom?: 'me' | 'other';
   }>(),
 });
 
-export const linksRelations = relations(links, ({ one }) => ({
+export const linksRelations = relations(links, ({ one, many }) => ({
   sourceSession: one(sessions, {
     fields: [links.sourceSessionId],
     references: [sessions.id],
@@ -130,19 +134,44 @@ export const linksRelations = relations(links, ({ one }) => ({
     fields: [links.targetGroupChatId],
     references: [groupChats.id],
   }),
+  messageLogs: many(messageLogs),
+}));
+
+// Message Logs table - tracks all outgoing messages
+export const messageLogs = pgTable("message_logs", {
+  id: serial("id").primaryKey(),
+  linkId: integer("link_id").references(() => links.id).notNull(),
+  messageType: text("message_type").notNull(), // 'text' | 'image' | 'video' | 'voice'
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const messageLogsRelations = relations(messageLogs, ({ one }) => ({
+  link: one(links, {
+    fields: [messageLogs.linkId],
+    references: [links.id],
+  }),
 }));
 
 export const globalConfig = pgTable("global_config", {
   id: serial("id").primaryKey(),
   minMessageInterval: integer("min_message_interval").default(1000),
   maxMessageInterval: integer("max_message_interval").default(5000),
-  maxMessagesPerTurn: integer("max_messages_per_turn").default(3),
+
   maxConsecutiveMessageCount: integer("max_consecutive_msg_count").default(5),
   maxGroupMembers: integer("max_group_members").default(50),
-  scalingFactor: doublePrecision("scaling_factor").default(1.0),
+  scalingFactor: doublePrecision("scaling_factor").default(1.5),
   scalingCeiling: integer("scaling_ceiling").default(60),
   scalingCeilingIncrement: integer("scaling_ceiling_increment").default(10),
+  initialSessionLinks: integer("initial_session_links").default(2),
   maxLinksPerUser: integer("max_links_per_user").default(100),
+
+  // Default Proxy Configuration
+  proxyHost: text("proxy_host"),
+  proxyPort: integer("proxy_port"),
+  proxyUsername: text("proxy_username"),
+  proxyPassword: text("proxy_password"),
+
+  isGroupServiceRunning: boolean("is_group_service_running").default(true),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 

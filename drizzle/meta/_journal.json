@@ -3,13 +3,6 @@
   "dialect": "postgresql",
   "entries": [
     {
-      "idx": 0,
-      "version": "7",
-      "when": 1765348030394,
-      "tag": "0000_marvelous_nocturne",
-      "breakpoints": true
-    },
-    {
       "idx": 1,
       "version": "7",
       "when": 1765362984993,
@@ -49,6 +42,34 @@
       "version": "7",
       "when": 1765474542537,
       "tag": "0006_sleepy_gravity",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1765522443098,
+      "tag": "0007_add_initial_session_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1765523109769,
+      "tag": "0008_many_blue_blade",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1765533069883,
+      "tag": "0009_ancient_black_crow",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1765542238547,
+      "tag": "0010_add_group_service_config",
       "breakpoints": true
     }
   ]

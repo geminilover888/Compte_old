@@ -14,6 +14,10 @@ export default fp(async (fastify) => {
     fastify.decorate('baileys', baileysService)
 
     fastify.addHook('onReady', async () => {
+        if (process.env.DISABLE_BAILEYS_INIT === 'true') {
+            fastify.log.info('Skipping Baileys sessions initialization (DISABLE_BAILEYS_INIT=true)')
+            return
+        }
         fastify.log.info('Initializing Baileys sessions...')
         await baileysService.initSessions(fastify)
         fastify.log.info('Baileys sessions initialized')

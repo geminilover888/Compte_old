@@ -16,7 +16,7 @@ Since this is a singleton configuration, the "List" view is just a form view of 
 | `id` | Integer | Unique identifier | - | Hidden or Read-only |
 | `minMessageInterval` | Integer | Minimum time (ms) between messages | 1000 | Number Input (Suffix: "ms") |
 | `maxMessageInterval` | Integer | Maximum time (ms) between messages | 5000 | Number Input (Suffix: "ms") |
-| `maxMessagesPerTurn` | Integer | Max messages sent in a single "turn" | 3 | Number Input |
+
 | `maxConsecutiveMessageCount` | Integer | Max consecutive messages allowed | 5 | Number Input |
 | `maxGroupMembers` | Integer | Maximum members allowed in a group | 50 | Number Input |
 | `scalingFactor` | Float | Multiplier for system scaling adjustments | 1.0 | Number Input (Step: 0.1) |
@@ -46,7 +46,7 @@ Since this is a singleton configuration, the "List" view is just a form view of 
   {
     "minMessageInterval": 1000,
     "maxMessageInterval": 5000,
-    "maxMessagesPerTurn": 3,
+
     "maxConsecutiveMessageCount": 5,
     "maxGroupMembers": 50,
     "scalingFactor": 1.0,

@@ -105,7 +105,7 @@ const whatsappSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 if (!agent && useProxy) {
                     // If we require proxy but none set (and auto-assign disabled), we should probably fail or warn.
                     // For now, let's fail to be safe.
-                    throw new Error("Proxy is required (useProxy: true) but no proxy details provided and auto-assignment is disabled.");
+                    throw new Error("Proxy is required (useProxy: true) but no custom proxy provided and no Default Proxy or Environment Variables are configured.");
                 }
             }
 
@@ -138,7 +138,7 @@ const whatsappSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 const agent = await fastify.baileys.proxyService.getAgent(id.toString());
                 if (!agent) {
                     return reply.code(400).send({
-                        error: "Proxy configuration missing. Please provide 'proxy' object with host, port, etc."
+                        error: "Proxy configuration missing. Please provide 'proxy' object, or configure a Default Proxy / Environment Variables."
                     });
                 }
 
