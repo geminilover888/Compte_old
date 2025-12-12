@@ -22,7 +22,11 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/package-lock.json ./package-lock.json
 
-# Install dependencies (including production dependencies which now has drizzle-kit)
+# Copy Schema for Drizzle Kit
+# This is required because drizzle.config.ts points to ./src/db/schema.ts
+COPY --from=builder /app/src/db ./src/db
+
+# Install dependencies
 RUN npm ci --omit=dev
 
 # Copy drizzle artifact if needed
