@@ -190,9 +190,27 @@ export class BaileysService {
             }
 
             if (connection === 'open') {
-                await this.fastify.db.update(sessions)
-                    .set({ isConnected: true })
-                    .where(eq(sessions.id, parseInt(sessionId)));
+                // Update Phone Number if missing
+                if (state.creds.me) {
+                    const myJid = state.creds.me.id;
+                    const myPhone = myJid.split(':')[0]; // JID format: 1234567890:99@s.whatsapp.net or 1234567890@s.whatsapp.net
+
+                    try {
+                        await this.fastify.db.update(sessions)
+                            .set({
+                                isConnected: true,
+                                phoneNumber: myPhone
+                            })
+                            .where(eq(sessions.id, parseInt(sessionId)));
+                    } catch (e) {
+                        console.error(`[Baileys] Failed to update phone number for session ${sessionId}:`, e);
+                    }
+                } else {
+                    await this.fastify.db.update(sessions)
+                        .set({ isConnected: true })
+                        .where(eq(sessions.id, parseInt(sessionId)));
+                }
+
                 console.log(`Session ${sessionId} opened successfully.`);
 
                 // Trigger warming logic

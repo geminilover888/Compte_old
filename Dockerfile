@@ -25,6 +25,7 @@ COPY --from=builder /app/package-lock.json ./package-lock.json
 # Copy Schema for Drizzle Kit
 # This is required because drizzle.config.ts points to ./src/db/schema.ts
 COPY --from=builder /app/src/db ./src/db
+COPY --from=builder /app/src/data ./src/data
 
 # Install dependencies
 RUN npm ci --omit=dev
