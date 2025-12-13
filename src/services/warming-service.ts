@@ -101,8 +101,12 @@ export class WarmingService {
                     targetSessionId: targetId,
                     linkType: "dm",
                     config: {
-                        interactionStrength: interactionStrength ?? Math.random(), // Use provided or Random 0-1
-                        relationshipDeviation: 0, // Default to 0 for new links
+                        // Interaction Strength: Normal Distribution centered at 0.65, sigma 0.15
+                        interactionStrength: interactionStrength ?? this.clamp(this.randomGaussian(0.65, 0.15), 0, 1),
+
+                        // Relationship Deviation (Volatility): Normal Distribution centered at 0.20, sigma 0.05
+                        relationshipDeviation: this.clamp(this.randomGaussian(0.20, 0.05), 0, 1),
+
                         nextInteractionScheduled: nextScheduled,
                         nextMessageIndex: 0,
                         messagesRemainingInTurn: 0, // Start ready for a new turn
@@ -159,6 +163,26 @@ export class WarmingService {
             { linkId },
             { delay: delayMs },
         );
+    }
+
+    /**
+     * Standard Box-Muller transform to generate Gaussian distributed numbers.
+     * @param mean Center of the distribution
+     * @param stdDev Standard Deviation (measure of spread)
+     * @returns A number fitting the distribution
+     */
+    private randomGaussian(mean: number, stdDev: number): number {
+        const u1 = Math.random();
+        const u2 = Math.random();
+
+        const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        // z0 is standard normal (mean 0, std 1)
+
+        return z0 * stdDev + mean;
+    }
+
+    private clamp(value: number, min: number, max: number): number {
+        return Math.min(Math.max(value, min), max);
     }
 
     async processWarmingMessage(linkId: number) {
@@ -604,13 +628,15 @@ export class WarmingService {
             const deviation = config.relationshipDeviation || 0;
             if (deviation === 0) continue;
 
-            // Variation in range [-deviation, +deviation]
-            const change = (Math.random() * 2 * deviation) - deviation;
+            // Variation using Gaussian distribution
+            // Mean = 0 (no long term drift direction bias)
+            // StdDev = deviation / 2 (95% of moves are within +/- deviation)
+            const change = this.randomGaussian(0, deviation / 2);
+
             let newStrength = (config.interactionStrength || 0) + change;
 
             // Clamp between 0 and 1
-            if (newStrength > 1) newStrength = 1;
-            if (newStrength < 0) newStrength = 0;
+            newStrength = this.clamp(newStrength, 0, 1);
 
             if (newStrength !== config.interactionStrength) {
                 await this.fastify.db.update(links)

@@ -1,6 +1,8 @@
 import { FastifyPluginAsync } from "fastify";
 import { links } from "../../../db/schema";
+import { enrichLink } from "../../../services/link-serializer";
 import { eq } from "drizzle-orm";
+
 
 const userLinksRoutes: FastifyPluginAsync = async (fastify) => {
     // Auth Hook - Require JWT authentication
@@ -30,7 +32,7 @@ const userLinksRoutes: FastifyPluginAsync = async (fastify) => {
             (link) => link.sourceSession?.ownerId === user.id || link.targetSession?.ownerId === user.id
         );
 
-        return filteredLinks;
+        return filteredLinks.map(enrichLink);
     });
 
     // GET /:id - Get Link by ID
@@ -64,7 +66,7 @@ const userLinksRoutes: FastifyPluginAsync = async (fastify) => {
             return reply.code(404).send({ error: "Link not found" });
         }
 
-        return link;
+        return enrichLink(link);
     });
 };
 

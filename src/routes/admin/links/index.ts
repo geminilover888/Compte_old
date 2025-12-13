@@ -1,62 +1,23 @@
 import { FastifyPluginAsync } from "fastify";
 import { links, sessions, SessionMetadata } from "../../../db/schema";
 import { eq } from "drizzle-orm";
-import * as fs from 'fs';
-import * as path from 'path';
+import { enrichLink } from "../../../services/link-serializer";
+
 
 const linksRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.addHook("onRequest", fastify.authenticateAdmin);
 
-    // Helper to load messages
-    let messagesCache: { en: { message: string }[]; cn: { message: string }[] } | null = null;
-    const getMessages = () => {
-        if (messagesCache) return messagesCache;
+    // Helper to load messages - Logc moved to services/link-serializer.ts
 
-        const load = (filename: string) => {
-            try {
-                const filePath = path.join(process.cwd(), 'src', 'data', 'messages', filename);
-                const content = fs.readFileSync(filePath, 'utf-8');
-                return JSON.parse(content);
-            } catch (e) {
-                console.error(`Failed to load messages from ${filename}`, e);
-                return [{ message: "Hello!" }];
-            }
-        };
-
-        messagesCache = {
-            en: load('messages.json'),
-            cn: load('messages_cn.json')
-        };
-        return messagesCache;
-    };
-
-    const enrichLink = (link: typeof links.$inferSelect & { sourceSession: typeof sessions.$inferSelect | null }) => {
-        const meta = link.sourceSession?.metadata as SessionMetadata;
-        const lang = meta?.language === 'cn' ? 'cn' : 'en';
-        const msgs = getMessages()[lang];
-
-        const config = (link.config || {}) as { nextMessageIndex?: number };
-        const nextIndex = config.nextMessageIndex || 0;
-
-        const message = msgs.length > 0
-            ? msgs[nextIndex % msgs.length].message
-            : "Hello!";
-
-        const { sourceSession, ...rest } = link;
-
-        return {
-            ...rest,
-            config: {
-                ...config,
-                nextMessageContent: message
-            }
-        };
-    };
 
     // GET / - List links
     fastify.get("/", async (request, reply) => {
         const result = await fastify.db.query.links.findMany({
-            with: { sourceSession: true }
+            with: {
+                sourceSession: true,
+                targetSession: true,
+                targetGroup: true
+            }
         });
         return result.map(enrichLink);
     });
@@ -68,7 +29,11 @@ const linksRoutes: FastifyPluginAsync = async (fastify) => {
 
         const link = await fastify.db.query.links.findFirst({
             where: eq(links.id, id),
-            with: { sourceSession: true }
+            with: {
+                sourceSession: true,
+                targetSession: true,
+                targetGroup: true
+            }
         });
 
         if (!link) return reply.code(404).send({ error: "Link not found" });
@@ -83,7 +48,11 @@ const linksRoutes: FastifyPluginAsync = async (fastify) => {
             // Enrich response
             const link = await fastify.db.query.links.findFirst({
                 where: eq(links.id, newLink[0].id),
-                with: { sourceSession: true }
+                with: {
+                    sourceSession: true,
+                    targetSession: true,
+                    targetGroup: true
+                }
             });
             if (!link) return newLink[0];
             return enrichLink(link);
@@ -116,7 +85,11 @@ const linksRoutes: FastifyPluginAsync = async (fastify) => {
             // Enrich response
             const link = await fastify.db.query.links.findFirst({
                 where: eq(links.id, updatedLink[0].id),
-                with: { sourceSession: true }
+                with: {
+                    sourceSession: true,
+                    targetSession: true,
+                    targetGroup: true
+                }
             });
             if (!link) return updatedLink[0];
             return enrichLink(link);
