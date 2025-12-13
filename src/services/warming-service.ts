@@ -546,12 +546,21 @@ export class WarmingService {
         const currentMinutes = date.getHours() * 60 + date.getMinutes();
 
         // 1. Check if in window
+        let minIntensity: number | null = null;
+
         for (const window of distribution) {
             const start = parseTime(window.startTime);
             const end = parseTime(window.endTime);
             if (currentMinutes >= start && currentMinutes < end) {
-                return { inWindow: true, intensity: window.intensity || 1.0, nextStart: date };
+                const val = window.intensity ?? 1.0;
+                if (minIntensity === null || val < minIntensity) {
+                    minIntensity = val;
+                }
             }
+        }
+
+        if (minIntensity !== null) {
+            return { inWindow: true, intensity: minIntensity, nextStart: date };
         }
 
         // 2. Not in window -> Find Next Start
