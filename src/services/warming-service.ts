@@ -206,15 +206,14 @@ export class WarmingService {
         } else if (link.linkType === 'dm' && link.targetSession) {
             destinationJid = link.targetSession.phoneNumber ? `${link.targetSession.phoneNumber}@s.whatsapp.net` : undefined;
 
-            // Check if BOTH sessions are active AND connected
+            // Check if source is active/connected AND target is active (don't care if target is connected)
             if (
                 !link.sourceSession?.isActive ||
                 !link.sourceSession?.isConnected ||
-                !link.targetSession?.isActive ||
-                !link.targetSession?.isConnected
+                !link.targetSession?.isActive
             ) {
                 console.log(
-                    `[Warming] Stopping DM Link ${linkId}: One or both sessions disconnected or inactive.`,
+                    `[Warming] Stopping DM Link ${linkId}: Source disconnected/inactive OR Target inactive.`,
                 );
                 return;
             }
