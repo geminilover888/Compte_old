@@ -209,7 +209,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
             return { success: true, message: "Session deleted" };
         } catch (e) {
             request.log.error(e);
-            return reply.code(500).send({ error: "Delete failed" });
+            return reply.code(500).send({ error: "Delete failed: " + (e as Error).message });
         }
     });
 

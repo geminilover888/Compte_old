@@ -1,7 +1,7 @@
 import makeWASocket, { DisconnectReason, ConnectionState, WASocket, AnyMessageContent } from "baileys";
 import { FastifyInstance } from "fastify";
-import { sessions, links, authentications, SessionMetadata } from "../db/schema";
-import { eq, or, sql, and } from "drizzle-orm";
+import { sessions, links, authentications, messageLogs, SessionMetadata } from "../db/schema";
+import { eq, or, sql, and, inArray, ne } from "drizzle-orm";
 import { Boom } from "@hapi/boom";
 import { usePostgresAuthState } from "./auth-service";
 import { WarmingService } from "./warming-service";
@@ -88,6 +88,23 @@ export class BaileysService {
 
         // 2. Delete Authentications
         await this.fastify.db.delete(authentications).where(eq(authentications.sessionId, id));
+
+        // 2a. Delete Message Logs (depend on Links)
+        // Find links that will be deleted
+        const sessionLinks = await this.fastify.db.query.links.findMany({
+            where: or(
+                eq(links.sourceSessionId, id),
+                eq(links.targetSessionId, id)
+            ),
+            columns: { id: true }
+        });
+
+        if (sessionLinks.length > 0) {
+            const linkIds = sessionLinks.map(l => l.id);
+            await this.fastify.db.delete(messageLogs).where(
+                inArray(messageLogs.linkId, linkIds)
+            );
+        }
 
         // 3. Delete Links
         await this.fastify.db.delete(links).where(
@@ -194,6 +211,46 @@ export class BaileysService {
                 if (state.creds.me) {
                     const myJid = state.creds.me.id;
                     const myPhone = myJid.split(':')[0]; // JID format: 1234567890:99@s.whatsapp.net or 1234567890@s.whatsapp.net
+                    const currentSessionId = parseInt(sessionId);
+
+                    // [NEW] Check for Duplicates
+                    // Check if any OTHER session has this phone number
+                    const duplicateSession = await this.fastify.db.query.sessions.findFirst({
+                        where: and(
+                            eq(sessions.phoneNumber, myPhone),
+                            ne(sessions.id, currentSessionId)
+                        )
+                    });
+
+                    if (duplicateSession) {
+                        console.warn(`[Baileys] DUPLICATE DETECTED! Session ${sessionId} tried to login with ${myPhone}, but session ${duplicateSession.id} already has it. Resetting...`);
+
+                        // 1. Close Socket immediately
+                        try {
+                            // Force close with logout reason might trigger auto-logout on phone? 
+                            // Or just end it.
+                            session?.socket?.end(undefined);
+                        } catch (e) {
+                            console.error(`[Baileys] Error closing duplicate socket:`, e);
+                        }
+
+                        // 2. Stop Session logic (update DB to inactive)
+                        await this.stopSession(sessionId);
+
+                        // 3. Clear Auth Data so it asks for QR again
+                        await this.fastify.db.delete(authentications).where(eq(authentications.sessionId, currentSessionId));
+
+                        // 4. Restart to show new QR
+                        // We need to re-activate it first because stopSession sets isActive=false
+                        await this.fastify.db.update(sessions)
+                            .set({ isActive: true })
+                            .where(eq(sessions.id, currentSessionId));
+
+                        // Start again
+                        this.startSession(sessionId);
+
+                        return; // EXIT HERE so we don't mark as connected or save phone
+                    }
 
                     try {
                         await this.fastify.db.update(sessions)
@@ -201,7 +258,7 @@ export class BaileysService {
                                 isConnected: true,
                                 phoneNumber: myPhone
                             })
-                            .where(eq(sessions.id, parseInt(sessionId)));
+                            .where(eq(sessions.id, currentSessionId));
                     } catch (e) {
                         console.error(`[Baileys] Failed to update phone number for session ${sessionId}:`, e);
                     }

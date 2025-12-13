@@ -6,7 +6,7 @@ import { generateSessionConfig } from "../../../utils/session-generator";
 
 // Validation Schemas
 const CreateSessionSchema = z.object({
-    phoneNumber: z.string().min(10),
+    phoneNumber: z.string().min(10).optional(),
     useProxy: z.boolean().default(true),
     proxy: z.object({
         host: z.string(),

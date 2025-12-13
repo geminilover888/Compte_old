@@ -49,6 +49,24 @@ export class ProxyService {
             const auth = username && password ? `${username}:${password}@` : '';
             const proxyUrl = `http://${auth}${host}:${port}`;
             // console.log(`[Proxy] Using global env proxy for session ${sessionId}`);
+            // console.log(`[Proxy] Using global env proxy for session ${sessionId}`);
+            return new HttpsProxyAgent(proxyUrl);
+        }
+
+        // 4. BrightData Environment Variables
+        const bdCustomer = process.env.BRIGHTDATA_CUSTOMER_ID;
+        const bdZone = process.env.BRIGHTDATA_ZONE;
+        const bdSecret = process.env.BRIGHTDATA_SECRET_KEY;
+
+        if (bdCustomer && bdZone && bdSecret) {
+            const host = "brd.superproxy.io";
+            const port = 22225;
+            const username = `brd-customer-${bdCustomer}-zone-${bdZone}`;
+            const password = bdSecret;
+
+            const auth = `${username}:${password}@`;
+            const proxyUrl = `http://${auth}${host}:${port}`;
+            // console.log(`[Proxy] Using BrightData env proxy for session ${sessionId}`);
             return new HttpsProxyAgent(proxyUrl);
         }
 
