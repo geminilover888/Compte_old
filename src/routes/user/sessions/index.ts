@@ -16,9 +16,11 @@ const CreateUserSessionSchema = z.object({
         username: z.string().optional(),
         password: z.string().optional(),
     }).optional(),
+    alias: z.string().optional(),
 });
 
 const UpdateUserSessionSchema = z.object({
+    alias: z.string().optional(),
     metadata: z.object({
         readReceiptProbability: z.number().min(0).max(1).optional(),
         typeSpeedWPM: z.number().min(1).max(300).optional(),
@@ -95,6 +97,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 isOwned: false, // Critical: User sessions are NOT system owned
                 ownerId: user.id, // Assign owner
                 metadata: metadata as SessionMetadata,
+                alias: result.data.alias,
             }).returning();
 
             // 3. Handle Proxy
@@ -158,7 +161,7 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
 
         const result = UpdateUserSessionSchema.safeParse(request.body);
         if (!result.success) return reply.code(400).send(result.error);
-        const { metadata } = result.data;
+        const { metadata, alias } = result.data;
 
         try {
             // Verify OWNERSHIP
@@ -171,11 +174,21 @@ const userSessionsRoutes: FastifyPluginAsync = async (fastify) => {
 
             if (!current) return reply.code(404).send({ error: "Session not found or not owned" });
 
-            const currentMeta = current.metadata as SessionMetadata || {};
-            const newMeta = { ...currentMeta, ...metadata };
+            const updates: any = {};
+            if (metadata) {
+                const currentMeta = current.metadata as SessionMetadata || {};
+                updates.metadata = { ...currentMeta, ...metadata };
+            }
+            if (alias !== undefined) {
+                updates.alias = alias;
+            }
+
+            if (Object.keys(updates).length === 0) {
+                return current;
+            }
 
             const [updated] = await fastify.db.update(sessions)
-                .set({ metadata: newMeta })
+                .set(updates)
                 .where(eq(sessions.id, id))
                 .returning();
 

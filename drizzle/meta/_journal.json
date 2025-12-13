@@ -71,6 +71,13 @@
       "when": 1765542238547,
       "tag": "0010_add_group_service_config",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1765628444360,
+      "tag": "0011_numerous_beast",
+      "breakpoints": true
     }
   ]
 }

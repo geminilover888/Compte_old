@@ -15,6 +15,7 @@ const CreateSessionSchema = z.object({
         username: z.string().optional(),
         password: z.string().optional(),
     }).optional(),
+    alias: z.string().optional(),
 });
 
 const UpdateProxySchema = z.object({
@@ -28,6 +29,7 @@ const UpdateProxySchema = z.object({
 });
 
 const UpdateSessionSchema = z.object({
+    alias: z.string().optional(),
     // Allow updating specific metadata fields manually
     metadata: z.object({
         readReceiptProbability: z.number().min(0).max(1).optional(),
@@ -97,6 +99,7 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
                 isActive: true, // Start immediately
                 isConnected: false,
                 metadata: metadata as SessionMetadata,
+                alias: result.data.alias,
             }).returning();
 
             // 3. Handle Proxy
@@ -194,18 +197,30 @@ const adminSessionsRoutes: FastifyPluginAsync = async (fastify) => {
         const result = UpdateSessionSchema.safeParse(request.body);
         if (!result.success) return reply.code(400).send(result.error);
 
-        const { metadata } = result.data;
-
         try {
+            const { metadata, alias } = result.data;
+
             // We need to merge metadata, not overwrite blindly
             const current = await fastify.db.query.sessions.findFirst({ where: eq(sessions.id, id) });
             if (!current) return reply.code(404).send({ error: "Session not found" });
 
-            const currentMeta = current.metadata as SessionMetadata || {};
-            const newMeta = { ...currentMeta, ...metadata };
+            const updates: any = {};
+
+            if (metadata) {
+                const currentMeta = current.metadata as SessionMetadata || {};
+                updates.metadata = { ...currentMeta, ...metadata };
+            }
+
+            if (alias !== undefined) {
+                updates.alias = alias;
+            }
+
+            if (Object.keys(updates).length === 0) {
+                return current;
+            }
 
             const [updated] = await fastify.db.update(sessions)
-                .set({ metadata: newMeta })
+                .set(updates)
                 .where(eq(sessions.id, id))
                 .returning();
 

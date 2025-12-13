@@ -49,6 +49,7 @@ export interface SessionMetadata {
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),
   ownerId: integer("owner_id").references(() => users.id),
+  alias: text("alias"),
 
   isActive: boolean("is_active").default(true),
   isConnected: boolean("is_connected").default(false),
